@@ -1,0 +1,51 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      clips: {description: 'クリップ名（カンマ区切り・空で全部）', default: ''}
+      chunk: {description: '1台あたりのコマ数', default: '15'}
+      step: {description: '何コマおきに描くか', default: '1'}
+      samples: {description: '画質', default: '40'}
+      pct: {description: '大きさ％', default: '100'}
+permissions: {contents: read}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {m: '${{ steps.p.outputs.m }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: work}
+      - id: p
+        env: {CH: '${{ inputs.chunk }}', CL: '${{ inputs.clips }}'}
+        run: echo "m=$(python3 work/clips.py "$CH" "$CL")" >> "$GITHUB_OUTPUT"
+  draw:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy: {fail-fast: false, max-parallel: 20, matrix: '${{ fromJson(needs.plan.outputs.m) }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 > /dev/null
+      - run: pip install -q bpy==5.3.1 numpy opencv-python-headless pillow || pip install -q bpy==5.3.1 numpy opencv-python-headless pillow --extra-index-url https://download.blender.org/pypi/
+      - working-directory: work
+        env:
+          CLIP: ${{ matrix.clip }}
+          MODE: ${{ matrix.mode }}
+          F0: ${{ matrix.f0 }}
+          F1: ${{ matrix.f1 }}
+          STEP: ${{ inputs.step }}
+          SMP: ${{ inputs.samples }}
+          PCT: ${{ inputs.pct }}
+        run: |
+          python "${{ matrix.script }}.py" "$SMP" "$PCT" 2>&1 | grep -vE 'Fra:|Saved|CUEW' | tail -200
+          ls ../out/fr/$CLIP | wc -l
+          test -n "$(ls ../out/fr/$CLIP/*.jpg)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fr_${{ matrix.clip }}_${{ matrix.f0 }}
+          path: out/fr/
+          retention-days: 5
+          compression-level: 0
