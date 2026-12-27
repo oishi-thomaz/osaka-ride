@@ -71,7 +71,7 @@ a,b=ST['go']; T=b-a+.07; x=tyre(T)*np.linspace(.15,1,int(T*SR))**.7; put(np.stac
 for c in('b_kokaido','c_dotonbori','d_castle','l_shinsekai','k_amemura','e_midosuji','f_sky'): whoosh(S(c)+.02,.55,.20,320,4200); ride(c)
 whoosh(S('g_tsutenkaku')+.05,.9,.26,160,2600)
 bed(city,*ST['b_kokaido'],.050); bed(crowd,*ST['c_dotonbori'],.062,rv=.2); bed(water,*ST['c_dotonbori'],.020); bed(city,*ST['c_dotonbori'],.045)
-bed(city,*ST['d_castle'],.030); bed(wind,*ST['d_castle'],.035); c0=S('d_castle'); whoosh(c0+.75,.6,.16,200,1500); n=int(.25*SR); put(flt(R.standard_normal(n),60,900)*np.exp(-np.arange(n)/(.035*SR)),c0+2.55,.55,0,.2)
+bed(city,*ST['d_castle'],.030); bed(wind,*ST['d_castle'],.035); c0=S('d_castle'); whoosh(c0+.75,.6,.16,200,1500)
 bed(crowd,*ST['l_shinsekai'],.066,rv=.2); bed(city,*ST['l_shinsekai'],.040)
 s0=S('l_shinsekai')
 for k,f in enumerate((1568,1568,2093)): tone([f],.18,.05,.028,s0+1.0+k*.13,.4,pan=.6) # 店先の呼び鈴

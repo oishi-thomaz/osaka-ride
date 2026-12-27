@@ -78,12 +78,20 @@ elif MODE=='unlock':
     go(nf,f)
 elif MODE in('go','arrive'):
     arr=MODE=='arrive'; nf=81 if arr else 84; x0=-1.4 if arr else .4; hero_ride((x0,-23.45,0),math.pi,crank=.6)
+    X=range(3,76,9) if arr else range(-11,-92,-9)
+    for i,x in enumerate(X):
+        tree((x,-26.9,.13),8.6,i+3,leds=warm,ledm=1,ledn=5200 if i<4 else 2600,leds_r=.014 if i<4 else .03,trunkled=1)
+        tree((x+4,-11.5,.18),7.6,i+31,leds=warm,ledm=1,ledn=3200,leds_r=.02 if i<4 else .035,trunkled=1)
+    for i,x in enumerate(X):
+        if i%2: lamp((x+(4.5),-25.9,.13),7.5,1.6,math.pi/2,330)
+    if arr: car((31,-16.7,0),math.pi,(.55,.56,.58),'sedan')
+    else: car((-13,-19.8,0),math.pi,(.5,.51,.53),'sedan'); car((-27,-16.6,0),math.pi,(.02,.02,.022),'taxi'); car((-42,-19.8,0),math.pi,(.3,.02,.02)); bus((-24,3.2,0),0,dest='難波')
     if arr: camera((-5.0,-24.55,1.38),(0,-23.5,1.05),36); area((-5.2,-26.4,3.2),(x0,-23.45,1.2),2,120,(1,.92,.84))
     else: camera((4.6,-25.75,1.62),(-3.5,-23.2,1.35),28); area((3.4,-26,3.6),(x0,-23.45,1.1),2,90,(.95,.93,1))
     point((x0,-24.6,4.6),160,(1,.86,.68),.4); b=anim.Base(); T=nf/30
     def f(t):
         if arr: r=max(0,T-.35-t); s=-(3.1*max(0,r-.0) if r>1.1 else 3.1*1.1*(r/1.1)**2*.5+0) if r<=1.1 else -(3.1*1.1*.5+3.1*(r-1.1))
-        else: s=.5*1.55*t*t if t<2.1 else .5*1.55*4.41+3.25*(t-2.1)
+        else: s=.35*t+.5*1.7*t*t if t<1.8 else .63+.5*1.7*3.24+3.4*(t-1.8)
         anim.ride_pose(s,t,lean=16 if arr else 19); b.people(t,T); b.drive(t,T,7.); d=V((-1,0,0)); off=d*s*(.0 if arr else .72)
         if arr: off=V((-.0,0,0))
         b.camera(off,(V((-2.2,-23.5,1.05))+V((-s*.0,0,0))).lerp(V((x0+.2,-23.5,1.05)),.5)+V((-s*.18,0,0)) if arr else b.cam['target']+off,t=t)
