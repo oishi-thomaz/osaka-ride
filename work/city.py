@@ -27,13 +27,14 @@ def world(top=(.012,.032,.125),hor=(.17,.13,.24),strength=1.,low=(.10,.085,.16))
     e=r.color_ramp.elements; e[0].position=0; e[0].color=(*hor,1); e[1].position=.75; e[1].color=(*top,1)
     x=e.new(.12); x.color=tuple(hor[i]*.62+top[i]*.5 for i in range(3))+(1,); x=e.new(.35); x.color=tuple(hor[i]*.12+top[i]*1.0 for i in range(3))+(1,)
     bg.inputs[1].default_value=strength
-def haze(d=2500,col=(.13,.105,.2)):
+def haze(d=2500,col=(.13,.105,.2),pw=1.):
     "遠景のかすみ：コンポジットではなく材質側で使う距離と色"
     G.hz=(d,col)
-G.hz=None
+    G.hp=pw
+G.hz=None; G.hp=1.
 def finish(g):
     if G.hz:
-        d,c=G.hz; cd=g.n('ShaderNodeCameraData'); f=g.m2('SUBTRACT',1,g.m2('EXPONENT',g.m2('DIVIDE',g.m2('MULTIPLY',cd.outputs[2],-1),d)))
+        d,c=G.hz; cd=g.n('ShaderNodeCameraData'); f=g.m2('SUBTRACT',1,g.m2('EXPONENT',g.m2('MULTIPLY',g.m2('POWER',g.m2('DIVIDE',cd.outputs[2],d),G.hp),-1)))
         em=g.n('ShaderNodeEmission'); em.inputs[0].default_value=(*c,1); mx=g.n('ShaderNodeMixShader'); lp=g.n('ShaderNodeLightPath'); g.put(mx.inputs[0],g.m2('MULTIPLY',f,lp.outputs[0]))
         out=[n for n in g.t.nodes if n.type=='OUTPUT_MATERIAL'][0]; g.t.links.new(g.b.outputs[0],mx.inputs[1]); g.t.links.new(em.outputs[0],mx.inputs[2]); g.t.links.new(mx.outputs[0],out.inputs[0])
     g.m.cycles.emission_sampling='NONE'; return g.m

@@ -45,7 +45,7 @@ def flypath(nf,rev=False,hold=.25):
 import lib
 if MODE=='open':
     from wide import build_wide
-    haze(15000,(.085,.068,.135)); marker(); H=stand(*MARK,math.pi/2+.06); camera(CA,TA,29); fill(H,CA,70); point((0,Y-1,4.6),240,(1,.9,.78),.4); build_wide(M); b=anim.Base(); nf=165; flypath(nf)
+    haze(16500,(.172,.132,.222),1.9); marker(); H=stand(*MARK,math.pi/2+.06); camera(CA,TA,29); fill(H,CA,70); point((0,Y-1,4.6),240,(1,.9,.78),.4); build_wide(M); b=anim.Base(); nf=165; flypath(nf)
     def f(t): b.drive(t,nf/30,7.5); bpy.context.scene.frame_set(int(round(t*30)))
     go(nf,f)
 elif MODE=='walk':
@@ -95,16 +95,16 @@ elif MODE in('shot','photo','up'):
     if not os.path.exists('tex/ph_b.png'): phonescr()
     hx,hy=.18,Y-2.25; rz=math.pi/2-.12; H=stand(hx,hy,rz)
     if MODE=='photo':
-        P,S=phone(['ph_a','ph_b']); ph0=V((hx+.25,hy+.36,1.52)); cam=ph0+V((.07,-.50,.12)); camera(cam,(ph0.x+.20,ph0.y+1.2,1.0),27,dof=.8,f=13); area(tuple(cam+V((-1.6,.2,1.6))),(hx,hy,1.4),1.6,26,(.85,.9,1)); fl=point(tuple(ph0+V((0,.1,.05))),0,(1,1,1),.05); fl.visible_glossy=False; point((.75,Y-1.2,3.6),150,(1,.93,.82),.4); b=anim.Base(); nf=150
+        P,S=phone(['ph_a','ph_b']); ph0=V((hx+.25,hy+.36,1.52)); cam=ph0+V((.07,-.50,.12)); camera(cam,(ph0.x+.20,ph0.y+1.2,1.0),27,dof=.62,f=16); area(tuple(cam+V((-1.6,.2,1.6))),(hx,hy,1.4),1.6,26,(.85,.9,1)); fl=point(tuple(ph0+V((0,.1,.05))),0,(1,1,1),.05); fl.visible_glossy=False; point((.75,Y-1.2,3.6),150,(1,.93,.82),.4); b=anim.Base(); nf=150
         def f(t):
             b.people(t,4); b.drive(t,4,6.5); up=ss(-.15,.7,t); H.reset(); H.pose_from('m_idle_neutral_01',8+t*8); H.lean('Neck',5); H.lean('Head',9); fw=H.ax((1,0,0)); rt=H.ax((0,-1,0))
             tap=.012*math.exp(-((t-1.5)/.09)**2); ph=ph0+V((0,0,-.34*(1-up)))+fw*(-.10*(1-up)+tap)+V((.003*math.sin(t*2.1),0,.004*math.sin(t*1.6)))
             w=ph+V((0,0,-.175))+fw*.085; H.ik('R UpperArm','R Forearm','R Hand',w,H.ax((.25,-.15,-1))); H.hand('R',V((0,0,1))+fw*.05-rt*.12,rt,curl=14,thumb=30)
             P.location=ph-fw*.02; P.rotation_euler=(math.pi/2-.36,0,.12); done=t>=1.72; S[0][0].hide_render=done; S[1][0].hide_render=not done
-            k=1 if t<1.5 else 1+14*math.exp(-(t-1.5)/.05); S[0][1].inputs['Emission Strength'].default_value=.95*min(k,9); S[1][1].inputs['Emission Strength'].default_value=.95+1.2*math.exp(-(t-1.72)/.12) if done else .95; fl.data.energy=90*math.exp(-((t-1.5)/.05)**2); b.camera(V((.03,.05,-.01))*(t/4),t=t,shake=.004)
+            k=1 if t<1.5 else 1+14*math.exp(-(t-1.5)/.05); S[0][1].inputs['Emission Strength'].default_value=.95*min(k,9); S[1][1].inputs['Emission Strength'].default_value=.95+1.2*math.exp(-(t-1.72)/.12) if done else .95; fl.data.energy=90*math.exp(-((t-1.5)/.05)**2); z=ss(1.75,3.1,t); b.camera(V((.03,.05,-.01))*(t/4)+V((-.05,.14,-.045))*z,b.cam['target']+V((-.25,0,.12))*z,t=t,shake=.004)
         go(nf,f)
     else:
         from wide import build_wide
-        haze(15000,(.085,.068,.135)); camera(CA,TA,29); fill(H,CA,70); point((0,Y-1,4.6),240,(1,.9,.78),.4); build_wide(M); b=anim.Base(); nf=180; flypath(nf,True)
+        haze(16500,(.172,.132,.222),1.9); camera(CA,TA,29); fill(H,CA,70); point((0,Y-1,4.6),240,(1,.9,.78),.4); build_wide(M); b=anim.Base(); nf=180; flypath(nf,True)
         def f(t): b.drive(t,6,7.5); bpy.context.scene.frame_set(int(round(t*30)))
         go(nf,f)

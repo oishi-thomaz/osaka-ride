@@ -95,7 +95,7 @@ def drone(T):
         u=np.clip((t-1.15-dl)/1.55,0,1); e=(u*u*(3-2*u))[:,None]; tw=.86+.14*np.sin(t*7+np.arange(N)*1.7)
         rotS=S.copy(); a=.25*t*(1-e[:,0]); x=S[:,0]; z=S[:,2]-cz; rotS[:,0]=x*np.cos(a)-z*np.sin(a); rotS[:,2]=cz+x*np.sin(a)+z*np.cos(a)
         T_=C[:,0].copy(); w=ss(3.2,5.4,t); T_[:,2]+=1.6*np.sin(t*1.8+T_[:,0]*.022); T_[:,1]+=w*18*np.sin(T_[:,0]*.012)
-        p=rotS*(1-e)+T_*e+arc*np.sin(np.pi*e); me.vertices.foreach_set('co',(p[:,None,:]+rel*tw[:,None,None]).ravel()); me.update()
+        p=rotS*(1-e)+T_*e+arc*np.sin(np.pi*e); me.vertices.foreach_set('co',(p[:,None,:]+rel*1.45*tw[:,None,None]).ravel()); me.update()
         s=-1.5*(1-ss(-.9,1.5,t))*1.0; ride_pose(s,t); water(t); b.camera(d*s,b.cam['target']+d*s,t=t,shake=.008)
     return f
 CL={'b_kokaido':(84,lambda T:rider(T,3.8,push=1.)),'c_dotonbori':(96,lambda T:rider(T,3.6,pan=.8)),'d_castle':(96,castle),'l_shinsekai':(96,lambda T:rider(T,3.6,pan=.25)),'k_amemura':(84,lambda T:rider(T,3.0,pan=.2)),'e_midosuji':(90,lambda T:rider(T,4.2,pan=.6,carv=9.)),'f_sky':(84,lambda T:rider(T,3.7,pan=.1)),'g_tsutenkaku':(78,lambda T:orbit(T,13,.10,-6)),'j_usj':(108,lambda T:orbit(T,12,.16,-10,usj_extra(T))),'h_drone':(165,drone)}
