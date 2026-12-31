@@ -42,7 +42,7 @@ def cityrow(y0,y1,xw,seed=0,hs=(10,13,16,20,26),signs=True,F=None,dep=14,names=(
             if i%2 or y<y0+4: continue
             t=names[i//2%len(names)]; z=min(h-2.5,R.uniform(5.5,8.5)); c=R.choice([(.50,.02,.02),(.55,.18,.01),(.02,.16,.09),(.03,.06,.30),(.42,.02,.14),(.50,.36,.05)]); hh=.55+len(t)*.62; B=MB(place(u*(xw-.55),y+.6,z)); B.box((0,0,0),(.86,.26,hh),mat(f'ks{seed}{i}',c,.4,emit=c,es=2.0)); B.box((0,.02,0),(.96,.22,hh+.1),BK); B.box((u*.5,0,hh*.3),(.4,.05,.05),BK); B.done('kb'); text(t,.56,(u*(xw-.55),y+.6-.145,z),led('ktn',(1,.95,.86),5.5),depth=.008,vertical=len(t)>1,font=SERIF)
     return K
-def tram(loc,rz=0,body=(.86,.80,.62),low=(.035,.17,.10),dest='新地中華街',num='1',tail=False):
+def tram(loc,rz=0,body=(.86,.80,.62),low=(.035,.17,.10),dest='新地中華街',num='1',tail=False,riders=()):
     "路面電車。長さ11.4m。前は +X"
     root=empty('tram',loc); root.rotation_euler.z=rz; B=MB(); b1=mat(f'tb{body}',body,.30,coat=.6); b2=mat(f'tl{low}',low,.28,coat=.7); W=1.15; L=5.7; gl=led('tglow',(1,.80,.50),2.6); rf=mat('troof',(.32,.33,.33),.5); blk=mat('tblk',(.02,.02,.022),.5); fr=mat('tfr',(.62,.60,.54),.4)
     def ring(z,k=0.): # 角の丸い平面形
@@ -51,14 +51,17 @@ def tram(loc,rz=0,body=(.86,.80,.62),low=(.035,.17,.10),dest='新地中華街',n
             for j in range(6): a=math.radians(a0+j*18); P.append((sx*(L-.55)+(.55-k)*math.cos(a),sy*(W-.42)+(.42-k)*math.sin(a),z))
         return P
     def band(z0,z1,m,k0=0,k1=0): a,b=ring(z0,k0),ring(z1,k1); n=len(a); B.add(a+b,[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)],m)
-    band(.38,.62,blk,.06,.03); band(.62,1.42,b2); band(1.42,1.50,fr,-.015,-.015); band(1.50,2.52,gl,.05,.05); band(2.52,3.02,b1); band(3.02,3.22,rf,0,.22); B.add(ring(3.22,.22),[tuple(range(24))],rf); band(1.50,1.62,b1,.02,.02)
+    band(.38,.62,blk,.06,.03); band(.62,1.42,b2); band(1.42,1.50,fr,-.015,-.015); band(2.52,3.02,b1); band(3.02,3.22,rf,0,.22); B.add(ring(3.22,.22),[tuple(range(24))],rf); band(1.50,1.62,b1,.02,.02)
     for y in(-1,1):
         for i in range(10): x=-L+.75+i*(2*L-1.5)/9; B.box((x,y*W,2.02),(.13,.05,1.04),b1)
         B.box((0,y*(W+.002),2.30),(2*L-1.6,.03,.05),b1); B.box((L-1.7,y*(W+.01),1.62),(1.0,.03,1.95),b1); B.box((L-1.7,y*(W+.02),1.85),(.78,.03,1.25),gl)
-    sk=mat('hito',(.05,.035,.03),.8); sk2=mat('hito2',(.12,.07,.05),.8); RP=random.Random(int(loc[1]*7)+3)
+    B.box((0,0,.62),(2*L-.3,2*W-.14,.05),mat('yuka_t',(.10,.07,.05),.6)); B.box((0,0,2.96),(2*L-.4,2*W-.2,.04),mat('tenjo_t',(.80,.76,.66),.6)); [B.box((0,y,2.92),(2*L-1.4,.16,.03),led('tlamp',(1,.84,.60),7)) for y in(-.5,.5)]
     for y in(-1,1):
-        for i in range(9):
-            if RP.random()<.62: x=-L+1.2+i*(2*L-2.4)/8+RP.uniform(-.1,.1); q=RP.choice([sk,sk2]); hh=RP.choice([1.98,2.02,2.24]); B.pole((x,y*(W+.012),1.55),(x,y*(W+.012),hh-.18),.17,q,.12,10,False); B.pole((x,y*(W+.012),hh-.20),(x,y*(W+.012),hh+.05),.095,q,.08,10)
+        B.box((-.5,y*(W-.13),1.62),(2*L-3.6,.10,.42),mat('seki',(.05,.16,.10),.8)); B.box((-.5,y*(W-.32),1.16),(2*L-3.6,.42,.14),mat('seki',(.05,.16,.10),.8)); B.box((0,y*.62,2.52),(2*L-1.8,.022,.022),mat('tpipe',(.7,.7,.7),.25,.9))
+        for i in range(int((2*L-2.2)/.36)+1): B.box((-L+1.1+i*.36,y*.62,2.44),(.014,.012,.14),fr); B.box((-L+1.1+i*.36,y*.62,2.35),(.09,.016,.06),fr)
+    if riders:
+        for nm,x,y,rz_,fr_ in riders:
+            h=human.Human(nm); h.root.location=(x,y,.62); h.root.rotation_euler.z=rz_; h.up(); h.pose_from('m_idle_neutral_01' if 'Male' in nm and 'Female' not in nm or 'Business_Male' in nm else 'f_idle_neutral_01',fr_); h.root.parent=root
     for u in(-1,1):
         for y in(-.98,-.36,.36,.98): B.box((u*(L-.02),y,2.02),(.07,.10,1.04),b1)
         B.box((u*(L+.03),0,2.78),(.10,1.15,.34),blk); B.box((u*(L+.05),.42*u*0-.0,1.02),(.10,.42,.30),b1)

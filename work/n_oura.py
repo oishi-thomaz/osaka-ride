@@ -52,6 +52,6 @@ for x,p in((-4.8,1500),(4.8,1500),(0,1300)): spot((x,1.6,ZF+.3),(x*.35,Y0,ZF+6.5
 spot((0,3.5,ZF+.4),(0,Y0+1.7,ZF+17),5200,(.78,1,.84),.5); spot((-3,3.8,ZF+.4),(0,Y0+1.5,ZF+13),2200,(1,.90,.72),.6); spot((3,3.8,ZF+.4),(0,Y0+1.5,ZF+13),2200,(1,.90,.72),.6)
 for u in(-1,1): B=MB(place(u*3.9,-8.4,0)); B.box((0,0,1.0),(.8,.8,2.0),ST); B.box((0,0,2.1),(.96,.96,.2),TR); B.done(); lamp((u*4.6,-9.6,0),4.2,0,0,260,style='ball')
 people([('Female_Adult_14',(-1.3,1.2,ys(1.2)),math.pi/2,18),('Female_Adult_12',(1.5,8.6,ZF),-1.57,-14),('Business_Male_01',(-3.4,-9.2,0),math.pi/2,-26)])
-H=human.Human('Male_Adult_10',hero=True); H.root.location=(1.05,-4.6,ys(-4.6)); H.root.rotation_euler.z=math.pi/2; H.up(); H.pose_from('m_walk_neutral',9); WALK=dict(H=H,x=lambda y:0,z=lambda y:ys(y)+.04,y0=-4.6,dx=1.05)
+H=human.Human('Male_Adult_10',hero=True); H.root.location=(1.05,-4.6,ys(-4.6)); H.root.rotation_euler.z=math.pi/2; H.up(); H.pose_from('m_walk_neutral',9); WALK=dict(H=H,x=lambda y:1.22,z=lambda y:ys(y)+.04,y0=-4.6,dx=1.05)
 cam=(-.25,-13.2,1.55); camera(cam,(0,Y0,ZF+4.6),23); area((2.2,-8.4,4.6),(1.05,-4.6,2.4),1.6,75,(1,.84,.66))
 save('n_oura',A1,A2)
