@@ -6,7 +6,7 @@ def marker():
     lathe('mk1',[(.001,Z+.004),(.62,Z+.004)],mk,axis='Z',seg=64,center=c,closed=False); lathe('mk2',[(.62,Z+.004),(.70,Z+.004)],mw,axis='Z',seg=64,center=c,closed=False); bikeicon((*MARK,Z+.012),.38,mw)
 KY='LENS' in globals()
 if not KY: CA=(.2,Y-7.0,2.6); TA=(.25,Y+6,2.15); LENS=29; HZ=(16500,(.172,.132,.222))
-PX_='ky_' if KY else ''; OFF={'walk':2.15,'unlock':.95,'go':.73}.get(MODE,0) if KY else 0
+PX_=globals().get('PFX','ky_') if KY else ''; NA='PFX' in globals(); WM_=globals().get('WIDE','wide_ky' if KY else 'wide'); OFF={'walk':2.15,'unlock':.95,'go':.73}.get(MODE,0) if KY else 0
 def stand(x,y,rot,an='m_idle_neutral_01',fr=8):
     H=human.Human('Male_Adult_10',hero=True); H.root.location=(x,y,.135); H.root.rotation_euler.z=rot; H.up(); H.pose_from(an,fr); return H
 def phonescr():
@@ -36,7 +36,7 @@ def retbike():
     B=bike.build('rb'); B['root'].location=RB_['loc']; B['root'].rotation_euler=(-.05,0,RB_['rot']); B['steer'].rotation_euler.z=.25; return B
 def flypath(nf,rev=False,hold=.25):
     "上空と地上を指数的に行き来するカメラ。全コマにキーを打ってブレを付ける"
-    c=lib.CAMS[-1]['o']; c.rotation_mode='QUATERNION'; H0=7600.; Pf=V(CA); q0=None; s_=bpy.context.scene
+    c=lib.CAMS[-1]['o']; c.rotation_mode='QUATERNION'; H0=globals().get('FLY0',7600.); Pf=V(CA); q0=None; s_=bpy.context.scene
     for f in range(-1,nf+2):
         t=f/30; T=nf/30
         if rev: e=ss(.35,T+1.6,t)*1.12
@@ -48,7 +48,7 @@ def flypath(nf,rev=False,hold=.25):
     s_.render.use_motion_blur=True; s_.render.motion_blur_shutter=.42; c.data.clip_start=.3; c.data.clip_end=200000
 import lib
 if MODE=='open':
-    build_wide=__import__('wide_ky' if KY else 'wide').build_wide
+    build_wide=__import__(WM_).build_wide
     haze(HZ[0],HZ[1],1.9); marker(); H=stand(*MARK,math.pi/2+.06); camera(CA,TA,LENS); fill(H,CA,70); point((0,Y-1,4.6),240,(1,.9,.78),.4); build_wide(M); b=anim.Base(); nf=KN or 165; flypath(nf)
     def f(t): b.drive(t,nf/30,7.5); bpy.context.scene.frame_set(int(round(t*30)))
     go(nf,f)
@@ -84,13 +84,13 @@ elif MODE in('go','arrive'):
     arr=MODE=='arrive'; nf=(KN if KY and arr else 81) if arr else 84; x0=-1.4 if arr else .4; hero_ride((x0,-23.45,0),math.pi,crank=.6)
     X=range(3,76,9) if arr else range(-11,-92,-9)
     for i,x in enumerate(X):
-        if KY: maple((x,-27.0,.13),7.6,i+3,(0,1,0,2)[i%4],9000 if i<4 else 5000,.10 if i<4 else .17,light=(0,1.6,700) if i<6 else None,glow_=.12); maple((x+4,-11.5,.18),6.4,i+31,(1,0,3)[i%3],6000,.12 if i<4 else .18,light=(0,-1.7,520) if i<6 else None,glow_=.12); continue
+        if KY and not NA: maple((x,-27.0,.13),7.6,i+3,(0,1,0,2)[i%4],9000 if i<4 else 5000,.10 if i<4 else .17,light=(0,1.6,700) if i<6 else None,glow_=.12); maple((x+4,-11.5,.18),6.4,i+31,(1,0,3)[i%3],6000,.12 if i<4 else .18,light=(0,-1.7,520) if i<6 else None,glow_=.12); continue
         tree((x,-26.9,.13),8.6,i+3,leds=warm,ledm=1,ledn=5200 if i<4 else 2600,leds_r=.014 if i<4 else .03,trunkled=1)
         tree((x+4,-11.5,.18),7.6,i+31,leds=warm,ledm=1,ledn=3200,leds_r=.02 if i<4 else .035,trunkled=1)
     for i,x in enumerate(X):
         if i%2: lamp((x+(4.5),-25.9,.13),7.5,1.6,math.pi/2,330)
     if arr: car((31,-16.7,0),math.pi,(.55,.56,.58),'sedan')
-    else: car((-13,-19.8,0),math.pi,(.5,.51,.53),'sedan'); car((-27,-16.6,0),math.pi,(.02,.02,.022),'taxi'); car((-42,-19.8,0),math.pi,(.3,.02,.02)); bus((-24,3.2,0),0,dest='清水寺' if KY else '難波')
+    else: car((-13,-19.8,0),math.pi,(.5,.51,.53),'sedan'); car((-27,-16.6,0),math.pi,(.02,.02,.022),'taxi'); car((-42,-19.8,0),math.pi,(.3,.02,.02)); bus((-24,3.2,0),0,dest='稲佐山' if NA else '清水寺' if KY else '難波')
     if arr: camera((-5.0,-24.55,1.38),(0,-23.5,1.05),36); area((-5.2,-26.4,3.2),(x0,-23.45,1.2),2,120,(1,.92,.84))
     else: camera((4.6,-25.75,1.62),(-3.5,-23.2,1.35),28); area((3.4,-26,3.6),(x0,-23.45,1.1),2,90,(.95,.93,1))
     point((x0,-24.6,4.6),160,(1,.86,.68),.4); b=anim.Base(); T=nf/30
@@ -117,7 +117,7 @@ elif MODE in('shot','photo','up'):
             k=1 if t<1.5 else 1+14*math.exp(-(t-1.5)/.05); S[0][1].inputs['Emission Strength'].default_value=.95*min(k,9); S[1][1].inputs['Emission Strength'].default_value=.95+1.2*math.exp(-(t-1.72)/.12) if done else .95; fl.data.energy=90*math.exp(-((t-1.5)/.05)**2); z=ss(1.75,3.1,t); b.camera(V((.03,.05,-.01))*(t/4)+V((-.05,.14,-.045))*z,b.cam['target']+V((-.25,0,.12))*z,t=t,shake=.004)
         go(nf,f)
     else:
-        build_wide=__import__('wide_ky' if KY else 'wide').build_wide
+        build_wide=__import__(WM_).build_wide
         haze(HZ[0],HZ[1],1.9); camera(CA,TA,LENS); fill(H,CA,70); point((0,Y-1,4.6),240,(1,.9,.78),.4); build_wide(M); b=anim.Base(); nf=KN or 180; flypath(nf,True)
         def f(t): b.drive(t,6,7.5); bpy.context.scene.frame_set(int(round(t*30)))
         go(nf,f)

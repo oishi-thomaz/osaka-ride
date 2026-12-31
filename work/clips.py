@@ -6,11 +6,15 @@ L=[('open','a_station','open',165),('walk','a_station','walk',105),('unlock','a_
 K=[('k_open','y_station','open',64),('k_walk','y_station','walk',20),('k_unlock','y_station','unlock',40),('k_go','y_station','go',30),
 ('y_fushimi','y_fushimi','',70),('y_yasaka','y_yasaka','',66),('y_kiyomizu','y_kiyomizu','',72),('y_hanami','y_hanami','',63),('y_ponto','y_ponto','',60),('y_minami','y_minami','',66),('y_heian','y_heian','',66),('y_nijo','y_nijo','',63),('y_kinkaku','y_kinkaku','',72),('y_take','y_take','',66),('y_togetsu','y_togetsu','',69),('y_toji','y_toji','',66),
 ('y_drone','y_drone','',150),('k_arrive','y_station','arrive',60),('k_photo','y_station','photo',120),('k_up','y_station','up',150)]
-NF={x[0]:x[3] for x in L+K}
+# 長崎
+N=[('na_open','n_station','open',64),('na_walk','n_station','walk',20),('na_unlock','n_station','unlock',40),('na_go','n_station','go',30),
+('n_shinchi','n_shinchi','',69),('n_megane','n_megane','',69),('n_tram','n_tram','',69),('n_dejima','n_dejima','',60),('n_oura','n_oura','',69),('n_oranda','n_oranda','',63),('n_glover','n_glover','',66),('n_megami','n_megami','',69),('n_gunkan','n_gunkan','',75),('n_inasa','n_inasa','',75),
+('n_drone','n_drone','',150),('na_arrive','n_station','arrive',60),('na_photo','n_station','photo',120),('na_up','n_station','up',150)]
+NF={x[0]:x[3] for x in L+K+N}
 if __name__=='__main__':
     import json,sys,math
     only=[x for x in sys.argv[2].split(',') if x] if len(sys.argv)>2 else []; step=int(sys.argv[1]); M=[]
-    for c,s,m,n in (K if len(sys.argv)>3 and sys.argv[3]=='kyoto' else L):
+    for c,s,m,n in ({'kyoto':K,'nagasaki':N}.get(sys.argv[3] if len(sys.argv)>3 else '',L)):
         if only and c not in only: continue
         k=math.ceil(n/step); 
         for i in range(k): a=round(i*n/k); b=round((i+1)*n/k); M.append(dict(clip=c,script=s,mode=m,f0=a,f1=b))
