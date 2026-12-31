@@ -2,6 +2,7 @@ from wa import *
 s=reset(); sky_dusk(.8); haze(260,(.09,.045,.05)); pal(); soko()
 pv=ptex('pv','stone_pavers',1.7,wet=1,puddle=.44,tint=(.74,.69,.65)); poly_flat('rd',[(-1.7,-20),(1.7,-20),(1.7,120),(-1.7,120)],0,pv)
 row(-9,70,-1.62,-1,41,4.0,5.6,dark=True,hv=.8,lit=True,ed2=.72,ed1=.55,signs=['おでん','串','地酒','鍋','先斗町']); row(-9,70,1.62,1,57,4.0,5.6,dark=True,hv=.8,lit=True,ed2=.72,ed1=.55,signs=['京野菜','湯葉','鴨','すし','お茶'])
+row(-17,-9.2,-1.62,-1,81,4,5.4,dark=True,hv=.8,lit=True,ed2=.72,ed1=.55,signs=['串','鍋']); row(-17,-9.2,1.62,1,83,4,5.4,dark=True,hv=.8,lit=True,ed2=.72,ed1=.55,signs=['お茶','鴨'])
 R=random.Random(3); T=['おでん','鳥','京の味','地酒','湯どうふ','かも','季節料理','葛','すし','月','花']
 for i in range(26): # 軒下の提灯をにぎやかに
     u=R.choice([-1,1]); y=-3.2+i*1.35; red=R.random()<.55; lantern((u*R.uniform(.95,1.25),y,R.uniform(2.25,3.0)),R.uniform(.75,1.35),None if red and R.random()<.5 else T[i%len(T)],red=red,e=2.8,light=20 if i%2==0 else 0)

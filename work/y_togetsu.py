@@ -1,4 +1,5 @@
 from wa import *
+import lib
 s=reset(); sky_dusk(); haze(1700,(.15,.085,.13)); pal()
 B=MB(); KW=woodmat('kw2',(.13,.085,.05),(.42,.30,.18)); CN=mat('conc',(.36,.33,.29),.8); D=4.6; L=78
 # 橋は x 方向。長さ155m・幅11m
@@ -39,7 +40,7 @@ bulbs('ta',[(-230+i*3.4,155.4,2.4,[0,4][i%2]) for i in range(230)],bmats(1.3),.3
 # 堰の白い波
 rocks([(R.uniform(-40,40),-46+R.uniform(-6,3),-.1,R.uniform(.3,.9)) for _ in range(120)],4)
 people([('Female_Adult_14',(-9,-4.2,D),0,5),('Female_Adult_12',(-9.6,-4.6,D),0,20),('Male_Adult_17',(16,-4.3,D),math.pi,10),('Business_Male_01',(21,-4.5,D),0,18),('Female_Adult_05',(34,-4.4,D),math.pi,8)]); car((26,1.4,D),math.pi,(.02,.02,.022),'taxi'); car((-34,-1.4,D),0,(.5,.51,.53))
-hero_ride((-4.4,-3.75,D),0,crank=1.1,tilt=.01); spot((-9,-11,D+4.5),(-4.4,-3.7,D+1),1100,(1,.86,.66),.6)
-maple((-13.6,-5.9,-3.),11.6,801,0,7000,.10,light=(1.0,-2.5,500))
+hero_ride((-4.4,-3.75,D),0,crank=1.1,tilt=.01); lib.FOLLOW.append(spot((-9,-11,D+4.5),(-4.4,-3.75,D+1),2600,(1,.86,.66),.5)); lib.FOLLOW.append(spot((-1,-10,D+4),(-4.4,-3.75,D+1),1500,(1,.80,.6),.5))
+
 cam=(-13.2,-12.4,8.15); camera(cam,(9,11.5,10.9),24)
 save('y_togetsu',A1,A2)

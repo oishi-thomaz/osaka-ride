@@ -294,7 +294,7 @@ def forest(name,c1,c2,sc=.10,bump=6,es=0,ecol=(1,.4,.1)):
     if es: g.set('Emission Color',g.mix(f,c1,ecol)); g.set('Emission Strength',es)
     return finish(g)
 def water(name='mizu',sc=.6,b=.05,col=(.006,.012,.018),rough=.05):
-    g=G(name); tc=g.n('ShaderNodeTexCoord'); n=g.n('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=sc; n.inputs['Detail'].default_value=3; g.t.links.new(tc.outputs['Object'],n.inputs['Vector']); bp=g.n('ShaderNodeBump'); bp.inputs['Distance'].default_value=b; bp.inputs['Strength'].default_value=.5; g.put(bp.inputs['Height'],n.outputs[0]); g.t.links.new(bp.outputs[0],g.b.inputs['Normal']); g.set('Base Color',(*col,1)); g.set('Roughness',rough); g.set('Specular IOR Level',.8); return finish(g)
+    g=G('water_'+name); tc=g.n('ShaderNodeTexCoord'); mp=g.n('ShaderNodeMapping'); g.t.links.new(tc.outputs['Object'],mp.inputs[0]); n=g.n('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=sc; n.inputs['Detail'].default_value=3; g.t.links.new(mp.outputs[0],n.inputs['Vector']); bp=g.n('ShaderNodeBump'); bp.inputs['Distance'].default_value=b; bp.inputs['Strength'].default_value=.5; g.put(bp.inputs['Height'],n.outputs[0]); g.t.links.new(bp.outputs[0],g.b.inputs['Normal']); g.set('Base Color',(*col,1)); g.set('Roughness',rough); g.set('Specular IOR Level',.8); return finish(g)
 def rocks(L,seed=0,m=None):
     "庭石・護岸の石。L=(x,y,z,s)"
     m=m or mat('iwa',(.10,.095,.085),.85); R=random.Random(seed); B=MB()

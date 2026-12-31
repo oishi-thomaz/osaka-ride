@@ -50,10 +50,21 @@ for i,x in enumerate(range(-44,45,11)): tree((x+3,38.6,.13),8.5,i,leds=warm,ledm
 for x in(-27,-9,9,27): lamp((x,-25.9,.13),7.5,1.6,math.pi/2,330); lamp((x+5,37,.13),8,1.6,-math.pi/2,420)
 for x in range(-24,25,8): area((x,FY-2.4,4.4),(x,FY-8,0),3,260,(1,.70,.40))
 andon([(x*1.0,-26.6,.14) for x in[-11+i*1.35 for i in range(17)] if not -2.6<x<3.4],.5,.25,5,20)
-mountain([(x,2300+60*math.sin(x*.004),190+70*math.sin(x*.003+1)+22*math.sin(x*.013)) for x in range(-2400,2401,110)],forest('mt',(.03,.03,.04),(.10,.06,.05),.03,12),back=400)
+if MODE not in('open','up'): mountain([(x,2300+60*math.sin(x*.004),190+70*math.sin(x*.003+1)+22*math.sin(x*.013)) for x in range(-2400,2401,110)],forest('mt',(.03,.03,.04),(.10,.06,.05),.03,12),back=400)
 bus((-9.5,1.0,0),0,dest='清水寺',col=(.62,.70,.58),stripe=(.03,.22,.08)); bus((17,12.8,0),0,dest='金閣寺',col=(.62,.70,.58),stripe=(.03,.22,.08)); car((13.5,26,0),0,(.02,.02,.022),'taxi'); car((-14,22,0),0,(.45,.46,.47)); car((9,-20,0),math.pi,(.015,.02,.05),'van'); car((26,-16.7,0),math.pi,(.3,.02,.02))
 people([('Business_Male_01',(-5,7.4,.18),0,5),('Female_Adult_14',(4.5,8.2,.18),math.pi,12),('Business_Female_01',(8.8,7.8,.18),0,20),('Male_Adult_05',(-14,8,.18),math.pi,-16),('Female_Adult_15',(12,8.6,.18),math.pi,-8),('Business_Male_03',(-17.5,7.2,.18),0,24)])
 Y=-28.3; Z=.137
+if MODE in('open','up'): # 京都駅ビル：南側の長い建物と、線路・ホーム
+    B=MB(); gl_=mat('ekig',(.05,.06,.08),.12,coat=.6,emit=(1,.66,.36),es=.35); dk=mat('ekid',(.13,.125,.14),.5); al=led('ekil',(1,.72,.42),1.7); al2=led('ekil2',(1,.78,.52),1.7)
+    for xa,xb,ya,yb,h in((-235,-36,-150,-84,40),(36,232,-150,-84,40),(-36,36,-150,-84,20)):
+        B.box(((xa+xb)/2,(ya+yb)/2,h/2),(xb-xa,yb-ya,h),dk); B.box(((xa+xb)/2,(ya+yb)/2,h+.6),(xb-xa-8,yb-ya-8,1.2),mat('ekir',(.17,.17,.19),.6)); n=int((xb-xa)/6)
+        for i in range(n):
+            for k in range(int(h/5)): 
+                if random.random()<.72: B.box((xa+3+i*6,yb+.08,3+k*5),(5.2,.12,3.6),random.choice([al,al,al2,gl_]))
+        for i in range(0,n,2): B.box((xa+6+i*6,(ya+yb)/2,h+1.4),(1.2,yb-ya-16,.4),random.choice([al,al2,gl_]))
+    B.box((0,-117,21.5),(66,58,1.),gl_); [B.box((-33+i*6,-117,22.2),(.5,58,.5),al2) for i in range(12)]; [B.box((0,-90-i*9,22.2),(66,.4,.4),al2) for i in range(7)]
+    for i in range(12): B.box((0,-168-i*13,4.5),(520,7.5,.6),mat('homu',(.20,.20,.22),.6)); [B.box((-250+k*18,-164.0-i*13,4.2),(9,.4,.4),al2) for k in range(28)]
+    B.done('eki'); poly_flat('senro',[(-600,-335),(600,-335),(600,-152),(-600,-152)],.05,mat('senro',(.045,.042,.045),.9))
 parked((-1.55,Y+.05,.13),math.pi/2+.12,5,-.72,skip={'photo':(3,4),'up':(3,4),'unlock':(2,3),'go':(3,),'arrive':(3,4)}.get(MODE,())); port(-2.05,2.0,Y-.95,Y+.95,Z,(2.75,Y+.55,.13),-.12); tactile(-14,14,Y-1.75,Z)
 CA=(.2,Y-7.6,1.75); TA=(.12,FY,25.5); LENS=22; HZ=(16500,(.17,.10,.15))
 if MODE: exec(open('st_modes.py').read()); sys.exit()

@@ -12,7 +12,9 @@ class Base:
         s.cam=lib.CAMS[-1] if lib.CAMS else None; s.fol=[(o,o.location.copy()) for o in lib.FOLLOW]; s.cars=[(r,r.location.copy(),r.rotation_euler.z) for r in lib.CARS]; s.ppl=city.PEOPLE
     def people(s,t,T,v=1.22):
         for p in s.ppl:
-            h=p['h']; d=V((math.cos(p['rot']),math.sin(p['rot']),0)); h.root.location=p['loc']+(d*v*(t-T/2) if p['walk'] else V((0,0,0))); h.up(); h.pose_from(p['an'],p['fr']+t*FPS)
+            h=p['h']; d=V((math.cos(p['rot']),math.sin(p['rot']),0)); h.root.location=p['loc']+(d*v*(t-T/2) if p['walk'] else V((0,0,0))); PZ=G().get('PZ')
+            if PZ and p['walk']: q=h.root.location; q.z=p['loc'].z+PZ(q.y)-PZ(p['loc'].y)
+            h.up(); h.pose_from(p['an'],p['fr']+t*FPS)
     def drive(s,t,T,v=7.):
         for i,(r,l,a) in enumerate(s.cars): r.location=l+V((math.cos(a),math.sin(a),0))*v*(1+.12*math.sin(i*2.3))*(t-T/2)
     def camera(s,off,tgt=None,shake=.012,t=0,roll=0,lens=None):
@@ -101,7 +103,8 @@ def drone(T):
 CL={'b_kokaido':(84,lambda T:rider(T,3.8,push=1.)),'c_dotonbori':(96,lambda T:rider(T,3.6,pan=.8)),'d_castle':(96,castle),'l_shinsekai':(96,lambda T:rider(T,3.6,pan=.25)),'k_amemura':(84,lambda T:rider(T,3.0,pan=.2)),'e_midosuji':(90,lambda T:rider(T,4.2,pan=.6,carv=9.)),'f_sky':(84,lambda T:rider(T,3.7,pan=.1)),'g_tsutenkaku':(78,lambda T:orbit(T,13,.10,-6)),'j_usj':(108,lambda T:orbit(T,12,.16,-10,usj_extra(T))),'h_drone':(165,drone)}
 def run(name,smp,pct,func=None,nf=None):
     clip=os.environ.get('CLIP',name)
-    from clips import L as LL; n_={x[0]:x[3] for x in LL}
+    from clips import NF as n_
+    if name.startswith('y_') and func is None: import anim_ky; CL.update(anim_ky.CL)
     if func is None: nf,mk=CL[name]; nf=n_.get(name,nf); func=mk(nf/FPS)
     a,b=int(os.environ['F0']),min(nf,int(os.environ.get('F1',nf))); st=int(os.environ.get('STEP','1')); o=f'{lib.ROOT}/out/fr/{clip}'; os.makedirs(o,exist_ok=True); import time
     for i in range(a,b,st):

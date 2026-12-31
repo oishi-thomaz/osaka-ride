@@ -1,7 +1,7 @@
 from wa import *
 s=reset(); sky_dusk(.35); haze(140,(.05,.010,.004)); pal(); soko()
 VR2=mat('shu2',(.56,.060,.014),.34,coat=.5); f=lambda y:1.5*math.sin(max(0,y-14)*.055)**2*2.2; zf=lambda y:max(0,y-3)*.05
-R=random.Random(2); vs=[];ys=[-9+i*.5 for i in range(150)]; pv=ptex('pv','rectangular_paving',1.5,wet=1,puddle=.36,tint=(.62,.56,.50))
+PZ=zf; R=random.Random(2); vs=[];ys=[-9+i*.5 for i in range(150)]; pv=ptex('pv','rectangular_paving',1.5,wet=1,puddle=.36,tint=(.62,.56,.50))
 meshobj('rd',[(f(y)+x,y,zf(y)) for y in ys for x in(-1.6,1.6)],[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(ys)-1)],pv)
 y=-1.6; k=0
 def side(y): return

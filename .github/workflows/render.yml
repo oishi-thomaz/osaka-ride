@@ -7,6 +7,7 @@ on:
       step: {description: '何コマおきに描くか', default: '1'}
       samples: {description: '画質', default: '40'}
       pct: {description: '大きさ％', default: '100'}
+      city: {description: 'osaka か kyoto', default: 'osaka'}
 permissions: {contents: read}
 jobs:
   plan:
@@ -16,8 +17,8 @@ jobs:
       - uses: actions/checkout@v4
         with: {sparse-checkout: work}
       - id: p
-        env: {CH: '${{ inputs.chunk }}', CL: '${{ inputs.clips }}'}
-        run: echo "m=$(python3 work/clips.py "$CH" "$CL")" >> "$GITHUB_OUTPUT"
+        env: {CH: '${{ inputs.chunk }}', CL: '${{ inputs.clips }}', CT: '${{ inputs.city }}'}
+        run: echo "m=$(python3 work/clips.py "$CH" "$CL" "$CT")" >> "$GITHUB_OUTPUT"
   draw:
     needs: plan
     runs-on: ubuntu-latest
