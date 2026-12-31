@@ -1,0 +1,1 @@
+cd /home/claude/osaka-ride/work; for f in y_yasaka y_ponto y_kinkaku y_nijo y_toji y_heian y_drone y_kiyomizu y_hanami; do python3 $f.py 40 100 2>&1 | grep -E "Error|line [0-9]"; echo done $f; done; echo ALLDONE
