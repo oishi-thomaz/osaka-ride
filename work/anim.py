@@ -106,6 +106,7 @@ def run(name,smp,pct,func=None,nf=None):
     from clips import NF as n_
     if name.startswith('y_') and func is None: import anim_ky; CL.update(anim_ky.CL)
     if name.startswith('n_') and func is None: import anim_na; CL.update(anim_na.CL)
+    if name.startswith('s_') and func is None: import anim_su; CL.update(anim_su.CL)
     if func is None: nf,mk=CL[name]; nf=n_.get(name,nf); func=mk(nf/FPS)
     a,b=int(os.environ['F0']),min(nf,int(os.environ.get('F1',nf))); st=int(os.environ.get('STEP','1')); o=f'{lib.ROOT}/out/fr/{clip}'; os.makedirs(o,exist_ok=True); import time
     for i in range(a,b,st):

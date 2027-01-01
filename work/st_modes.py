@@ -1,5 +1,6 @@
 import anim
 from anim import ss,lerp
+if 'WH' in globals(): import anim_su; anim_su.hook(globals())
 MARK=(.35,Y-3.0)
 def marker():
     mk=mat('mkg',(0,.62,.5),.4,emit=(0,.75,.6),es=1.3); mw=mat('mkw',(1,1,1),.4,emit=(1,1,1),es=1.5); c=(*MARK,0)
@@ -84,13 +85,14 @@ elif MODE in('go','arrive'):
     arr=MODE=='arrive'; nf=(KN if KY and arr else 81) if arr else 84; x0=-1.4 if arr else .4; hero_ride((x0,-23.45,0),math.pi,crank=.6)
     X=range(3,76,9) if arr else range(-11,-92,-9)
     for i,x in enumerate(X):
+        if 'SAKURA' in globals(): sakuras([(x,-27.1,.13,7.4),(x+4,-11.5,.0,6.6)],15000 if i<4 else 6000,.06 if i<4 else .10,3); spot((x+1.2,-25.9,.4),(x,-26.8,5.4),700,(1,.74,.78),1.9); spot((x+3,-12.6,.3),(x+4,-11.5,5),620,(1,.74,.78),1.9); continue
         if KY and not NA: maple((x,-27.0,.13),7.6,i+3,(0,1,0,2)[i%4],9000 if i<4 else 5000,.10 if i<4 else .17,light=(0,1.6,700) if i<6 else None,glow_=.12); maple((x+4,-11.5,.18),6.4,i+31,(1,0,3)[i%3],6000,.12 if i<4 else .18,light=(0,-1.7,520) if i<6 else None,glow_=.12); continue
         tree((x,-26.9,.13),8.6,i+3,leds=warm,ledm=1,ledn=5200 if i<4 else 2600,leds_r=.014 if i<4 else .03,trunkled=1)
         tree((x+4,-11.5,.18),7.6,i+31,leds=warm,ledm=1,ledn=3200,leds_r=.02 if i<4 else .035,trunkled=1)
     for i,x in enumerate(X):
         if i%2: lamp((x+(4.5),-25.9,.13),7.5,1.6,math.pi/2,330)
     if arr: car((31,-16.7,0),math.pi,(.55,.56,.58),'sedan')
-    else: car((-13,-19.8,0),math.pi,(.5,.51,.53),'sedan'); car((-27,-16.6,0),math.pi,(.02,.02,.022),'taxi'); car((-42,-19.8,0),math.pi,(.3,.02,.02)); bus((-24,3.2,0),0,dest='稲佐山' if NA else '清水寺' if KY else '難波')
+    else: car((-13,-19.8,0),math.pi,(.5,.51,.53),'sedan'); car((-27,-16.6,0),math.pi,(.02,.02,.022),'taxi'); car((-42,-19.8,0),math.pi,(.3,.02,.02)); bus((-24,3.2,0),0,dest=globals()['BUSD'] if 'BUSD' in globals() else '稲佐山' if NA else '清水寺' if KY else '難波')
     if arr: camera((-5.0,-24.55,1.38),(0,-23.5,1.05),36); area((-5.2,-26.4,3.2),(x0,-23.45,1.2),2,120,(1,.92,.84))
     else: camera((4.6,-25.75,1.62),(-3.5,-23.2,1.35),28); area((3.4,-26,3.6),(x0,-23.45,1.1),2,90,(.95,.93,1))
     point((x0,-24.6,4.6),160,(1,.86,.68),.4); b=anim.Base(); T=nf/30

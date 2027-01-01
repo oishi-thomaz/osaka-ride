@@ -10,11 +10,13 @@ K=[('k_open','y_station','open',64),('k_walk','y_station','walk',20),('k_unlock'
 N=[('na_open','n_station','open',64),('na_walk','n_station','walk',20),('na_unlock','n_station','unlock',40),('na_go','n_station','go',30),
 ('n_shinchi','n_shinchi','',69),('n_megane','n_megane','',69),('n_tram','n_tram','',69),('n_dejima','n_dejima','',60),('n_oura','n_oura','',69),('n_oranda','n_oranda','',63),('n_glover','n_glover','',66),('n_megami','n_megami','',69),('n_gunkan','n_gunkan','',75),('n_inasa','n_inasa','',75),
 ('n_drone','n_drone','',150),('na_arrive','n_station','arrive',60),('na_photo','n_station','photo',120),('na_up','n_station','up',150)]
-NF={x[0]:x[3] for x in L+K+N}
+# 吹田
+S=[('su_open','s_station','open',64),('su_walk','s_station','walk',20),('su_unlock','s_station','unlock',40),('su_go','s_station','go',30)]+[(n,n,'',f) for n,f in(('s_sakura',75),('s_wheel',75),('s_stadium',72),('s_esaka',66),('s_kandai',63),('s_hama',69),('s_beer',66),('s_take',66),('s_danchi',69),('s_drone',150))]+[('su_arrive','s_station','arrive',60),('su_photo','s_station','photo',120),('su_up','s_station','up',150)]
+NF={x[0]:x[3] for x in L+K+N+S}
 if __name__=='__main__':
     import json,sys,math
     only=[x for x in sys.argv[2].split(',') if x] if len(sys.argv)>2 else []; step=int(sys.argv[1]); M=[]
-    for c,s,m,n in ({'kyoto':K,'nagasaki':N}.get(sys.argv[3] if len(sys.argv)>3 else '',L)):
+    for c,s,m,n in ({'kyoto':K,'nagasaki':N,'suita':S}.get(sys.argv[3] if len(sys.argv)>3 else '',L)):
         if only and c not in only: continue
         k=math.ceil(n/step); 
         for i in range(k): a=round(i*n/k); b=round((i+1)*n/k); M.append(dict(clip=c,script=s,mode=m,f0=a,f1=b))
