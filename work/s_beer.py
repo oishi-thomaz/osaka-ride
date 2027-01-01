@@ -17,7 +17,7 @@ for x in(-hw+.35,-3.6,3.6,hw-.35): B.box((x,-.14,H/2),(.62,.34,H),RG); B.box((x,
 for z in(.35,5.35,H-.25): B.box((0,-.10,z),(W+.1,.26,.24),SC)
 for i in range(7): # 側面の窓
     y=3+i*4; B.box((hw+.05,y,5.2),(.10,1.7,3.4),gl); B.box((hw+.10,y,7.0),(.2,2.1,.28),SC); B.box((hw+.10,y,3.4),(.2,2.1,.2),SC); [B.box((hw+.12,y+q,5.2),(.05,.06,3.4),FRb) for q in(-.4,.0,.4)]; B.box((hw+.14,y+2,H/2),(.32,.6,H),RG)
-B.box((0,-.16,5.35+.35),(6.2,.12,.0),SC); B.done('kojo'); M=place(-6,15,.12); text('BREWERY',.92,M@V((0,-.30,4.98+.36)),led('brt',(1,.86,.60),6),(math.pi/2,0,.12),.06,font=SERIF)
+B.box((0,-.30,5.35),(6.4,.16,1.16),mat('kanb_b',(.035,.018,.014),.35,coat=.4)); [B.box((0,-.36,5.35+q*.55),(6.4,.08,.06),GD) for q in(-1,1)]; [B.box((q*3.18,-.36,5.35),(.06,.08,1.16),GD) for q in(-1,1)]; B.done('kojo'); M=place(-6,15,.12); text('BREWERY',.86,M@V((0,-.40,5.35)),led('brt',(1,.70,.30),4.5),(math.pi/2,0,0),.06,font=SERIF)
 # 発酵タンク：銀色の縦すじの筒が2列
 g=G('tank'); tc=g.n('ShaderNodeTexCoord'); g.set('Base Color',(.62,.63,.66,1)); g.set('Metallic',.85); g.set('Roughness',.30); TK=finish(g); TR=mat('tanks',(.42,.43,.46),.35,.8); B=MB(); PK=[]
 for r in range(2):

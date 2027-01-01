@@ -1,6 +1,6 @@
 from su import *
 s=reset(); sky_h(1.); haze(5600,HZH,1.5); palN()
-T=Terra(34.80283,135.5383,205); Z0=-T.alt(0,0)-.4; land(T,6500,42,cy=2600,sea=False,zoff=Z0,hole=300); town(T,46000,near=330,zoff=Z0,pt=1.35,power=1.6,rmax=7000,skip=lambda x,y:y<220 and abs(x)<420)
+T=Terra(34.80283,135.5383,205); Z0=-T.alt(0,0)-.4; land(T,6500,42,cy=2600,sea=False,zoff=Z0,hole=300); town(T,46000,near=240,zoff=Z0,pt=1.35,power=1.6,rmax=7000,skip=lambda x,y:y<150 and abs(x)<420)
 poly_flat('gnd',[(-420,-380),(420,-380),(420,330),(-420,330)],-.1,forest('sibaf',(.010,.016,.008),(.035,.050,.020),1.2,.1)); pv=ptex('pv','concrete_pavement',5,wet=1,puddle=.34,tint=(.72,.70,.70))
 def oc(a,b,c,z): return [(a-c,-b,z),(a,-b+c,z),(a,b-c,z),(a-c,b,z),(-a+c,b,z),(-a,b-c,z),(-a,-b+c,z),(-a+c,-b,z)]
 poly_flat('plaza',[p[:2] for p in oc(150,130,50,0)],0,pv); B=MB(); n=8
@@ -48,8 +48,9 @@ for x in(-40,-14,14,40):
     for y in(-1,1): area((x,y*43,33),(x*.8,0,0),18,20000,(1,.98,.92))
 for i in range(8): a,b=V(O2[i]),V(O2[(i+1)%8]); m=(a+b)/2; spot((m.x*1.35,m.y*1.35,1),(m.x,m.y,33),20000,(.72,.82,1),1.5)
 # まわり：高速道路と環状線、駐車場、桜並木
-asp=ptex('asp','clean_asphalt',4.2,wet=1,puddle=.40,tint=(.70,.72,.80)); C=[(-420,-215),(-250,-205),(-120,-178),(0,-172),(140,-182),(280,-215),(420,-262)]; K=[]
-for i in range(len(C)-1): K+=[tuple(V(C[i]).lerp(V(C[i+1]),t/8)) for t in range(8)]
+asp=ptex('asp','clean_asphalt',4.2,wet=1,puddle=.40,tint=(.70,.72,.80)); C=[(-420,-215),(-250,-205),(-120,-178),(0,-172),(140,-182),(280,-215),(420,-262)]; K=[]; C_=[C[0]]+C+[C[-1]]
+for i in range(1,len(C_)-2):
+    p0,p1,p2,p3=[V(q) for q in C_[i-1:i+3]]; K+=[tuple(.5*((2*p1)+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t**3)) for t in[j/16 for j in range(16)]]
 K.append(C[-1]); ribbons('hw',[(K,30,0)],.05,asp); ribbons('hwl',[(K,.3,o) for o in(-14,-8.6,-4.9,-.6,.6,4.9,8.6,14)],.07,mat('line',(.62,.63,.62),.5)); 
 def along_(s,off):
     d=0
@@ -68,7 +69,7 @@ for i in range(28): a=i*.2244; spot((143*math.cos(a),127*math.sin(a),.5),(156*ma
 for i in range(300): 
     x,y=R.uniform(-400,400),R.uniform(-170,310)
     if math.hypot(x/1.25,y)>175 and i<230: leafy('mori',(x,y,0),R.uniform(4,7),R.uniform(7,13),420,(.016,.030,.014),i,.9,trunk=False)
-bulbs('kouen',[(R.uniform(-400,400),R.uniform(-150,300),5,R.choice([4,4,0])) for _ in range(150)],bmats(1.5),.7)
+bulbs('kouen',[(R.uniform(-400,400),R.uniform(-150,300),5,R.choice([4,4,0])) for _ in range(520)],bmats(1.5),.75)
 for i in range(int(KL/50)): x,y,a_=along_(i*50+9.,0); q=area((x,y,16),(x,y,0),26,5200,(1,.74,.46)); q.visible_glossy=False
 cam=(-84,-236,186); camera(cam,(4,0,6),27); lib.CAMS[-1]['o'].data.clip_end=60000
 save('s_stadium',A1,A2)
