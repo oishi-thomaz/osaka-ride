@@ -9,7 +9,9 @@ def peace(T):
     f=walker(T,1.26,.5); g=G(); return lambda t:(f(t),flame(g,t))
 def hotaru(T):
     f=K.orb(T,11,.20,-.5); o=next((o for o in bpy.data.objects if o.name=='hotaru'),None); me=o.data; n=len(me.vertices); co=np.empty(n*3); me.vertices.foreach_get('co',co); co=co.reshape(-1,6,3); c=co.mean(1,keepdims=True); rel=co-c; k=np.arange(len(c))[:,None]
+    KO=G().get('KOI',[])
     def h(t):
+        for i,(o,x,y,a) in enumerate(KO): u=t*.32+.1*math.sin(t*2+i); o.location.x=x+math.cos(a)*u; o.location.y=y+math.sin(a)*u; o.rotation_euler.z=a+.10*math.sin(t*4.2+i*1.3)
         f(t); d=np.concatenate([.5*np.sin(t*.9+k*1.7),.3*np.cos(t*.7+k*2.1),.25*np.sin(t*1.1+k*.9)],1); w=(.25+.75*np.clip(np.sin(t*2.2+k*2.4)+.35,0,1))[:,:,None]; me.vertices.foreach_set('co',(c+d[:,None,:]+rel*w).ravel()); me.update()
     return h
 def tramride(T,v=4.3):

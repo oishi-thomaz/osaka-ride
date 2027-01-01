@@ -35,5 +35,21 @@ people([('Female_Adult_14',(-1.1,.3,zt(-1.1)),0,-5),('Male_Adult_17',(-.2,.5,zt(
 bulbs('hotaru',[(R.uniform(-9,9),R.uniform(-3,14),R.uniform(.5,3.4),0) for _ in range(46)],[led('hotaru',(.72,1,.18),14)],.022)
 area((0,-7,4.5),(0,0,2),4,140,(1,.80,.50)); spot((-4,-4.5,.3),(-1,0,2.6),380,(1,.80,.50),1.5); spot((4,-4.5,.3),(1,0,2.6),380,(1,.80,.50),1.5)
 B2=[(R.uniform(-90,90),R.uniform(90,190)) for _ in range(26)]; buildings([({'height':str(R.choice([24,32,40,48]))},[(x,y),(x+15,y),(x+15,y+12),(x,y+12)],i*37+5) for i,(x,y) in enumerate(B2)],[facade('n1',lit=.55,power=1.3,shop=.3)],mat('roof',(.12,.12,.125),.8))
+R=random.Random(21); lp=[mat('hasu',(.05,.13,.035),.35,coat=.3),mat('hasu2',(.075,.16,.045),.35,coat=.3)]; B=MB() # 手前：睡蓮、沢飛びの石、錦鯉
+def hasu(x,y,r): a0=R.uniform(0,6.28); B.add([(x,y,.030)]+[(x+r*math.cos(a0+i*.32),y+r*math.sin(a0+i*.32),.030+.012*(i%2)) for i in range(19)],[(0,i+1,i+2) for i in range(18)],lp[R.randrange(2)])
+for cx,cy,nn,sp_ in((-3.6,-15.2,30,1.5),(4.6,-12.6,30,1.7),(-5.0,-9.6,24,1.6),(3.7,-17.2,16,.9)):
+    L=[]
+    for _ in range(nn*6):
+        x,y,r=cx+R.gauss(0,sp_),cy+R.gauss(0,sp_*.8),R.uniform(.16,.34)
+        if len(L)<nn and all(math.hypot(x-p,y-q)>(r+t)*.92 for p,q,t in L): L.append((x,y,r)); hasu(x,y,r)
+    for x,y,r in L[::5]:
+        c=mat('suiren',(.85,.45,.55),.6,emit=(1,.50,.62),es=.35); w2=mat('suiren2',(.9,.82,.80),.6,emit=(1,.9,.85),es=.3); M_=R.choice([c,c,w2])
+        for k_,(q,h_,l_) in enumerate(((9,.06,.19),(7,.13,.14))): [B.add([(x,y,.05),(x+l_*.6*math.cos(a-.22),y+l_*.6*math.sin(a-.22),.05+h_*.5),(x+l_*math.cos(a),y+l_*math.sin(a),.05+h_),(x+l_*.6*math.cos(a+.22),y+l_*.6*math.sin(a+.22),.05+h_*.5)],[(0,1,2,3)],M_) for a in [j*6.283/q+k_*.3 for j in range(q)]]
+        B.pole((x,y,.06),(x,y,.14),.035,mat('sibe',(.9,.6,.1),.6,emit=(1,.6,.1),es=.5),.05,8)
+B.done('suiren'); KOI=[]
+for i,(x,y,a) in enumerate(((.2,-15.5,1.2),(1.3,-14.2,2.4),(-.9,-13.2,.5),(.9,-17.0,1.9),(-.3,-11.4,2.9),(2.0,-11.9,.9),(-1.6,-16.9,1.5))):
+    o=empty('koi',(x,y,.0)); o.rotation_euler.z=a; B=MB(); c1=mat('koi1',(.85,.80,.74),.25,emit=(1,.9,.8),es=.22,coat=.6); c2=mat('koi2',(.75,.10,.02),.25,emit=(1,.14,.03),es=.40,coat=.6); pr=[(-.34,.015),(-.22,.05),(-.05,.085),(.12,.09),(.25,.065),(.33,.02)]
+    [B.pole((p[0],0,.005),(q[0],0,.005),p[1],[c1,c2][(j+i)%2] if i%3 else c2,q[1],10) for j,(p,q) in enumerate(zip(pr,pr[1:]))]; B.add([(-.32,0,.02),(-.50,.10,.02),(-.44,0,.02),(-.50,-.10,.02)],[(0,1,2,3)],c1); [B.add([(.10,v*.07,.02),(.02,v*.20,.02),(-.04,v*.17,.02),(.02,v*.07,.02)],[(0,1,2,3) if v>0 else (3,2,1,0)],c1) for v in(-1,1)]; B.done('koi',parent=o); o.scale=(.74,)*3; KOI.append((o,x,y,a))
+area((0,-17,5.5),(0,-14,0),6,230,(1,.84,.62)); spot((-7,-12,2.5),(-3.6,-15.2,0),260,(1,.8,.5),1.4); spot((8,-10,2.5),(4.6,-12.6,0),260,(1,.8,.5),1.4)
 cam=(1.6,-22.5,2.9); camera(cam,(0,0,4.0),26)
 save('h_shukkei',A1,A2)

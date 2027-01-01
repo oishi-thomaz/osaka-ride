@@ -4,8 +4,8 @@ pv=ptex('pv','stone_pavers',1.9,wet=1,puddle=.44,tint=(.78,.70,.64)); poly_flat(
 wd=woodmat('kwd',(.055,.028,.015),(.20,.11,.055),.55); wd2=woodmat('kwd2',(.14,.075,.035),(.36,.22,.11),.5); ir=mat('teppan',(.035,.033,.032),.16,.9); SM=[]
 def okono(u,y,w,nm,sd):
     "鉄板のカウンターが見えるお好み焼き屋。のれん・提灯・湯気"
-    R=random.Random(sd); a=-math.pi/2 if u>0 else math.pi/2; B=MB(place(u*3.55,y+w if u>0 else y,0,a)); c=R.choice([(.55,.025,.018),(.06,.05,.05),(.55,.20,.02),(.03,.07,.22),(.55,.025,.018)]); nc=mat(f'ok{c}',c,.85,emit=c,es=.35); gl=led('okg',(1,.60,.26),1.8); inn=mat('okw',(.34,.22,.12),.8,emit=(1,.56,.24),es=.30)
-    B.box((w/2,1.25,1.7),(w,.06,3.4),inn); B.box((w/2,.65,.03),(w,1.3,.06),wd); [B.box((x,.62,1.7),(.08,1.3,3.4),inn) for x in(.04,w-.04)]; B.box((w/2,.62,3.0),(w,1.3,.08),wd)
+    R=random.Random(sd); a=-math.pi/2 if u>0 else math.pi/2; B=MB(place(u*3.55,y+w if u>0 else y,0,a)); c=R.choice([(.55,.025,.018),(.06,.05,.05),(.55,.20,.02),(.03,.07,.22),(.55,.025,.018)]); nc=mat(f'ok{c}',c,.85,emit=c,es=.35); gl=led('okg',(1,.60,.26),1.8); inn=mat('okw',(.20,.115,.060),.75,emit=(1,.50,.20),es=.12)
+    B.box((w/2,1.25,1.7),(w,.06,3.4),inn); B.box((w/2,.65,.03),(w,1.3,.06),wd); [B.box((x,.62,1.7),(.08,1.3,3.4),wd2) for x in(.04,w-.04)]; B.box((w/2,.62,3.0),(w,1.3,.08),wd)
     B.box((w*.5,.42,.50),(w*.86,.14,1.0),wd2); B.box((w*.5,.36,1.02),(w*.90,.40,.07),wd2); B.box((w*.5,.78,1.0),(w*.82,.44,.06),ir)
     for i in range(int(w*.8/.62)): # 鉄板の上のお好み焼き
         x=w*.14+i*.62; B.pole((x,.78,1.03),(x,.78,1.085),.18,mat('kiji',(.50,.27,.09),.7),.17,16); B.pole((x,.78,1.085),(x,.78,1.11),.165,mat('sauce',(.11,.028,.010),.18,coat=.7),.15,16); [B.box((x+R.uniform(-.1,.1),.78+R.uniform(-.1,.1),1.115),(.03,.02,.008),mat(f'negi{q}',cc,.6,emit=cc,es=.2),R.uniform(0,3)) for q,cc in((0,(.15,.45,.06)),(1,(.15,.45,.06)),(0,(.15,.45,.06)),(2,(.85,.78,.5)),(0,(.15,.45,.06)))]
@@ -15,12 +15,14 @@ def okono(u,y,w,nm,sd):
     for x in(.06,w-.06): B.box((x,-.02,1.55),(.13,.16,3.1),wd)
     B.box((w/2,-.02,2.60),(w,.18,.16),wd); n=int(w*.9/.52)
     for i in range(n): B.box((w*.05+(i+.5)*w*.9/n,-.10,2.22),(w*.9/n-.03,.014,.60),nc)
-    B.grid(lambda i,j:V((-.05+(w+.1)*i,-1.05+1.05*j,2.95+.42*j)),1,1,TL); [B.beam((w*i/int(w/.24),-1.06,3.0),(w*i/int(w/.24),0,3.42),.09,.07,TLR) for i in range(int(w/.24)+1)]; B.box((w/2,-1.05,2.92),(w+.1,.06,.12),wd); B.box((w/2,-.20,3.92),(w*.92,.18,.90),wd2 if sd%2 else nc); [B.box((w/2,-.30,3.92+q*.45),(w*.92,.05,.05),wd) for q in(-1,1)]; B.done('okono')
+    B.grid(lambda i,j:V((-.05+(w+.1)*i,-1.05+1.05*j,2.95+.42*j)),1,1,TL); [B.beam((w*i/int(w/.24),-1.06,3.0),(w*i/int(w/.24),0,3.42),.09,.07,TLR) for i in range(int(w/.24)+1)]; B.box((w/2,-1.05,2.92),(w+.1,.06,.12),wd); B.box((w/2,-.20,3.92),(w*.92,.18,.90),wd2 if sd%2 else nc); [B.box((w/2,-.30,3.92+q*.45),(w*.92,.05,.05),wd) for q in(-1,1)]; [B.box((w/2,1.10,z),(w*.94,.22,.05),wd2) for z in(1.45,1.95)]; [B.pole((w*.06+i*.17,1.08,z),(w*.06+i*.17,1.08,z+R.uniform(.24,.36)),.05,mat(f'bin{q}',c_,.25,emit=c_,es=.22),.03,8) for z in(1.48,1.98) for i in range(int(w*.88/.17)) for q,c_ in[R.choice(list(enumerate([(.30,.12,.03),(.06,.20,.07),(.70,.60,.42),(.45,.04,.03),(.55,.30,.06)])))]]; B.done('okono')
+    if y<24:
+        for fx in((.3,.72) if y<8 else (.5,)): h=human.Human(['Male_Adult_05','Female_Adult_15','Male_Adult_17','Female_Adult_05'][(k+int(fx*9))%4]); p=B.T@V((w*fx,.98,.02)); h.root.location=p; h.root.rotation_euler.z=a-math.pi/2; h.up(); h.pose_from('m_idle_neutral_01' if 'Female' not in ['Male_Adult_05','Female_Adult_15','Male_Adult_17','Female_Adult_05'][(k+int(fx*9))%4] else 'f_idle_neutral_01',(k*13)%40)
     M=place(u*3.55,y+w if u>0 else y,0,a); ch='お好み焼き'
     for i in range(min(n,5)): text(ch[i],.34,M@V((w*.05+(i+.5)*w*.9/n,-.115,2.20)),led('nrt',(1,.95,.86),1.6),(math.pi/2,0,a),.002,font=SERIF)
     text(nm,min(.62,w*.8/len(nm)),M@V((w/2,-.31,3.92)),led('okt',(1,.90,.72),4.5),(math.pi/2,0,a),.015,font=SERIF)
     L=[M@V((.35+i*(w-.7)/5,-1.12,2.52)) for i in range(6)]; lamps([tuple(p) for p in L],led('chA',(1,.085,.02),2.2) if sd%3 else led('chS',(1,.62,.26),1.7),.20,False)
-    lantern(tuple(M@V((w-.35,-.75,1.9))),1.5,'お好',red=sd%2==0,e=2.8,light=26); p=M@V((w/2,.5,2.7)); area(tuple(p),tuple(M@V((w/2,.5,0))),1.6,70,(1,.68,.36)); area(tuple(M@V((w/2,-.9,2.8))),tuple(M@V((w/2,-1.6,0))),2.,46,(1,.58,.28))
+    lantern(tuple(M@V((w-.35,-.75,1.9))),1.5,'お好',red=sd%2==0,e=2.8,light=26); p=M@V((w/2,.5,2.7)); area(tuple(p),tuple(M@V((w/2,.5,0))),1.6,42,(1,.64,.32)); area(tuple(M@V((w/2,-.9,2.8))),tuple(M@V((w/2,-1.6,0))),2.,46,(1,.58,.28))
 NM=['みっちゃ亭','鉄板や','てっぱん横丁','ひろしま屋','牡蠣と鉄板','八昌庵','もみじ亭','川べり','千田町','お好み村上']; NM=['鉄板 もみじ','広島の味','お好み たぬき','ひろしま亭','牡蠣と鉄板','川べり食堂','そば肉玉','元安亭','鉄板 こい茶屋','よりみち']; k=0
 for u in(-1,1):
     y=-8.5

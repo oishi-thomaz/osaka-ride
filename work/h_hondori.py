@@ -1,7 +1,7 @@
 from hi import *
 s=reset(); sky_s(.6); haze(260,(.12,.085,.07)); palN(); soko()
 # 本通：丸いアーケードと光る床
-g=G('yukaH'); tc=g.n('ShaderNodeTexCoord'); sx=g.n('ShaderNodeSeparateXYZ'); g.t.links.new(tc.outputs['Object'],sx.inputs[0]); fx,fy=g.m2('FRACT',g.m2('DIVIDE',sx.outputs[0],.6)),g.m2('FRACT',g.m2('DIVIDE',sx.outputs[1],.6)); jo=g.m2('MAXIMUM',g.m2('LESS_THAN',fx,.012),g.m2('LESS_THAN',fy,.012)); r=g.wn(g.m2('FLOOR',g.m2('DIVIDE',sx.outputs[0],.6)),g.m2('FLOOR',g.m2('DIVIDE',sx.outputs[1],.6)),2.); bd=g.m2('LESS_THAN',g.m2('ABSOLUTE',g.m2('SUBTRACT',g.m2('ABSOLUTE',sx.outputs[0]),3.0)),.3); c=g.mix(bd,g.mix(r,(.27,.25,.225),(.36,.33,.30)),(.24,.12,.08)); g.set('Base Color',g.mix(jo,c,(.20,.18,.16))); g.set('Roughness',.14); g.set('Specular IOR Level',.6); poly_flat('yuka',[(-6,-40),(6,-40),(6,170),(-6,170)],0,finish(g))
+g=G('yukaH'); tc=g.n('ShaderNodeTexCoord'); sx=g.n('ShaderNodeSeparateXYZ'); g.t.links.new(tc.outputs['Object'],sx.inputs[0]); fx,fy=g.m2('FRACT',g.m2('DIVIDE',sx.outputs[0],.6)),g.m2('FRACT',g.m2('DIVIDE',sx.outputs[1],.6)); jo=g.m2('MAXIMUM',g.m2('LESS_THAN',fx,.012),g.m2('LESS_THAN',fy,.012)); r=g.wn(g.m2('FLOOR',g.m2('DIVIDE',sx.outputs[0],.6)),g.m2('FLOOR',g.m2('DIVIDE',sx.outputs[1],.6)),2.); bd=g.m2('LESS_THAN',g.m2('ABSOLUTE',g.m2('SUBTRACT',g.m2('ABSOLUTE',sx.outputs[0]),3.0)),.3); c=g.mix(bd,g.mix(r,(.15,.135,.12),(.24,.215,.19)),(.24,.12,.08)); g.set('Base Color',g.mix(jo,c,(.20,.18,.16))); g.set('Roughness',.14); g.set('Specular IOR Level',.6); poly_flat('yuka',[(-6,-40),(6,-40),(6,170),(-6,170)],0,finish(g))
 B=MB(); wh=mat('akw',(.72,.71,.69),.45); R0=5.6; ZB=9.2; gl=mat('akg',(.20,.26,.34),.2,emit=(.40,.20,.62),es=.07); wl=led('akl',(1,.90,.74),4.2); cl=led('akl2',(.62,.20,1),3.0)
 n=18; P=lambda i,y,o=0:(-(R0+o)*math.cos(math.pi*i/n),y,ZB+(R0+o)*.80*math.sin(math.pi*i/n))
 B.add([P(i,y,.15) for y in(-40,170) for i in range(n+1)],[(i,i+1,n+2+i,n+1+i) for i in range(n)],gl)
@@ -15,16 +15,16 @@ for k in range(13): # 中央に下がる丸い照明
 B.done('arcade'); F=[facade('n1',lit=.75,power=1.5,shop=.3,cell=(2.6,3.0)),facade('n2',lit=.7,power=1.5,cell=(3.2,3.2),glassy=.7,shop=.3,pal=[(.50,.47,.43),(.36,.34,.32),(.24,.24,.25)])]; cityrow(-30,160,7.1,7,(14,18,22),F=F,signs=False,dep=12)
 NM=['もみじ菓子','靴と鞄','時計','文具','珈琲','書店','眼鏡','雑貨','洋服','薬局','パン','楽器','花','帽子','食器','和菓子']; k=0
 def mise(u,y,w,nm,sd):
-    R=random.Random(sd); a=-math.pi/2 if u>0 else math.pi/2; B=MB(place(u*5.95,y+w if u>0 else y,0,a)); c=R.choice([(.46,.03,.03),(.03,.14,.10),(.03,.06,.24),(.62,.58,.50),(.30,.13,.04),(.04,.04,.045),(.42,.10,.20)]); bd=mat(f'hb{c}',c,.4,emit=c,es=.45); g1=led('hg1',(1,.84,.62),2.0); g2=led('hg2',(1,.70,.42),1.5); g3=led('hg3',(.92,.94,1),1.8); G_=R.choice([g1,g1,g2,g3]); md=mat('hm',(.45,.45,.46),.3,.8); wd=woodmat('kwd',(.10,.05,.025),(.28,.16,.08),.6)
-    B.box((w/2,.5,1.7),(w,.06,3.4),G_); B.box((w/2,.3,3.35),(w,.7,.1),g1)
+    R=random.Random(sd); a=-math.pi/2 if u>0 else math.pi/2; B=MB(place(u*5.95,y+w if u>0 else y,0,a)); c=R.choice([(.46,.03,.03),(.03,.14,.10),(.03,.06,.24),(.62,.58,.50),(.30,.13,.04),(.04,.04,.045),(.42,.10,.20)]); bd=mat(f'hb{c}',c,.4,emit=c,es=.45); g1=mat('hg1',(.34,.25,.16),.8,emit=(1,.66,.34),es=.34); g2=mat('hg2',(.24,.15,.09),.8,emit=(1,.50,.22),es=.30); g3=mat('hg3',(.20,.24,.28),.8,emit=(.62,.78,1),es=.26); gT=led('hgT',(1,.84,.60),5); G_=R.choice([g1,g1,g2,g3]); md=mat('hm',(.45,.45,.46),.3,.8); wd=woodmat('kwd',(.10,.05,.025),(.28,.16,.08),.6)
+    B.box((w/2,.5,1.7),(w,.06,3.4),G_); B.box((w/2,.3,3.35),(w,.7,.1),wd); [B.box((w*(.1+.2*i),.0,3.28),(.5,.14,.05),gT) for i in range(5)]; B.box((w*.75,.44,2.75),(w*.40,.05,.62),bd)
     for z in(.5,1.05,1.6,2.15): 
-        if R.random()<.8: B.box((w*.24,.3,z),(w*.42,.35,.04),wd); [B.box((w*.05+i*.24,.28,z+.13),(R.uniform(.10,.20),.16,R.uniform(.12,.34)),mat(f'sina{j}',q,.5,emit=q,es=.15)) for i in range(int(w*.40/.24)) for j,q in[R.choice(list(enumerate([(.7,.1,.06),(.1,.25,.55),(.8,.62,.2),(.75,.72,.66),(.1,.35,.2),(.5,.2,.45)])))]]
+        if R.random()<.95: B.box((w*.24,.3,z),(w*.42,.35,.04),wd); [B.box((w*.05+i*.24,.28,z+.13),(R.uniform(.10,.20),.16,R.uniform(.20,.42)),mat(f'sina{j}',q,.5,emit=q,es=.15)) for i in range(int(w*.40/.24)) for j,q in[R.choice(list(enumerate([(.7,.1,.06),(.1,.25,.55),(.8,.62,.2),(.75,.72,.66),(.1,.35,.2),(.5,.2,.45)])))]]
     for i in range(3): x=w*(.56+.15*i); B.pole((x,.25,.0),(x,.25,.9),.03,md,None,6); B.box((x,.25,1.25),(.36,.2,.62),mat(f'fk{(i+sd)%4}',[(.6,.1,.08),(.08,.16,.36),(.72,.66,.54),(.12,.28,.18)][(i+sd)%4],.85)); B.pole((x,.25,1.6),(x,.25,1.84),.09,mat('hadaM',(.7,.6,.5),.6),None,10)
     for x in(.05,w*.5,w-.05): B.box((x,-.02,1.7),(.10,.14,3.4),md)
     B.box((w/2,-.10,3.95),(w*.98,.24,.95),bd); [B.box((w/2,-.24,3.95+q*.47),(w*.98,.04,.04),md) for q in(-1,1)]
     if R.random()<.7: x=w*R.uniform(.55,.85); B.box((x,-.75,.55),(.5,.40,1.05),mat('kbw',(.85,.80,.68),.5,emit=(1,.86,.6),es=.8)); [B.box((x,-.96,.28+q*.14),(.34,.01,.035),BK) for q in range(5)]
     if R.random()<.55: B.box((w*.88,-.75,5.5),(.10,1.1,2.1),bd); B.box((w*.88,-.75,5.5),(.14,.95,1.9),mat('sdw',(.82,.80,.74),.5,emit=(1,.9,.74),es=1.2))
-    B.done('mise'); lt=sum(c)>1; text(nm,min(.60,w*.72/len(nm)),(u*(5.95-.24),y+w/2,3.95),mat('hkd',(.05,.04,.04),.5) if lt else led('hkt',(1,.96,.88),5),(math.pi/2,0,a),.015,font=SERIF if sd%2 else FONT); area((u*4.9,y+w/2,3.0),(u*3,y+w/2,0),2.2,48,(1,.78,.52))
+    B.done('mise'); lt=sum(c)>1; text(nm,min(.60,w*.72/len(nm)),(u*(5.95-.24),y+w/2,3.95),mat('hkd',(.05,.04,.04),.5) if lt else led('hkt',(1,.96,.88),5),(math.pi/2,0,a),.015,font=SERIF if sd%2 else FONT); area((u*4.9,y+w/2,3.0),(u*3,y+w/2,0),2.2,40,(1,.72,.42))
 for u in(-1,1):
     y=-9
     while y<92: w=random.Random(k).uniform(4.6,6.6); mise(u,y,w,NM[(k*5+2)%len(NM)],k); y+=w+.08; k+=1
