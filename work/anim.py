@@ -107,6 +107,7 @@ def run(name,smp,pct,func=None,nf=None):
     if name.startswith('y_') and func is None: import anim_ky; CL.update(anim_ky.CL)
     if name.startswith('n_') and func is None: import anim_na; CL.update(anim_na.CL)
     if name.startswith('s_') and func is None: import anim_su; CL.update(anim_su.CL)
+    if name.startswith('ko_') and func is None: import anim_ko; CL.update(anim_ko.CL)
     if name.startswith('h_') and name!='h_drone' and func is None: import anim_hi; CL.update(anim_hi.CL)
     if func is None: nf,mk=CL[name]; nf=n_.get(name,nf); func=mk(nf/FPS)
     a,b=int(os.environ['F0']),min(nf,int(os.environ.get('F1',nf))); st=int(os.environ.get('STEP','1')); o=f'{lib.ROOT}/out/fr/{clip}'; os.makedirs(o,exist_ok=True); import time

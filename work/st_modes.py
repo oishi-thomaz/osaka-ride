@@ -85,6 +85,7 @@ elif MODE in('go','arrive'):
     arr=MODE=='arrive'; nf=(KN if KY and arr else 81) if arr else 84; x0=-1.4 if arr else .4; hero_ride((x0,-23.45,0),math.pi,crank=.6)
     X=range(3,76,9) if arr else range(-11,-92,-9)
     for i,x in enumerate(X):
+        if WIDE=='wide_ko': (lighttree([(q,-27.2,.13,.92) for q in X],8.2,3000,r=.024) if i==0 else None,spot((x+1.4,-25.9,.4),(x,-27,5.4),300,(1,.66,.32),1.7)); continue
         if 'KAWA' in globals(): leafy('yana',(x,-27.2,.13),2.0,5.6,6500 if i<4 else 2600,(.040,.085,.028),i,.10 if i<4 else .16); spot((x+1.4,-25.9,.4),(x,-27,5.4),420,(1,.76,.42),1.7); continue
         if 'SAKURA' in globals(): sakuras([(x,-27.1,.13,7.4),(x+4,-11.5,.0,6.6)],15000 if i<4 else 6000,.06 if i<4 else .10,3); spot((x+1.2,-25.9,.4),(x,-26.8,5.4),700,(1,.74,.78),1.9); spot((x+3,-12.6,.3),(x+4,-11.5,5),620,(1,.74,.78),1.9); continue
         if KY and not NA: maple((x,-27.0,.13),7.6,i+3,(0,1,0,2)[i%4],9000 if i<4 else 5000,.10 if i<4 else .17,light=(0,1.6,700) if i<6 else None,glow_=.12); maple((x+4,-11.5,.18),6.4,i+31,(1,0,3)[i%3],6000,.12 if i<4 else .18,light=(0,-1.7,520) if i<6 else None,glow_=.12); continue

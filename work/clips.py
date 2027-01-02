@@ -14,11 +14,13 @@ N=[('na_open','n_station','open',64),('na_walk','n_station','walk',20),('na_unlo
 S=[('su_open','s_station','open',64),('su_walk','s_station','walk',20),('su_unlock','s_station','unlock',40),('su_go','s_station','go',30)]+[(n,n,'',f) for n,f in(('s_sakura',75),('s_wheel',75),('s_stadium',72),('s_esaka',66),('s_kandai',63),('s_hama',69),('s_beer',66),('s_take',66),('s_danchi',69),('s_drone',150))]+[('su_arrive','s_station','arrive',60),('su_photo','s_station','photo',120),('su_up','s_station','up',150)]
 # 広島
 H=[('hi_open','h_station','open',64),('hi_walk','h_station','walk',20),('hi_unlock','h_station','unlock',40),('hi_go','h_station','go',30)]+[(n,n,'',f) for n,f in(('h_peace',69),('h_castle',66),('h_shukkei',66),('h_hondori',60),('h_tram',69),('h_okonomi',66),('h_nagare',69),('h_mazda',72),('h_ogon',69),('h_torii',81),('h_momiji',150))]+[('hi_arrive','h_station','arrive',60),('hi_photo','h_station','photo',120),('hi_up','h_station','up',150)]
-NF={x[0]:x[3] for x in L+K+N+S+H}
+# 神戸
+O=[('kb_open','ko_station','open',64),('kb_walk','ko_station','walk',20),('kb_unlock','ko_station','unlock',40),('kb_go','ko_station','go',30)]+[(n,n,'',f) for n,f in(('ko_kitano',60),('ko_ikuta',60),('ko_kyoryu',60),('ko_motomachi',57),('ko_nankin',63),('ko_steak',57),('ko_harbor',63),('ko_ohashi',60),('ko_rokko',63),('ko_arima',60),('ko_maya',60),('ko_akashi',72),('ko_ship',150))]+[('kb_arrive','ko_station','arrive',60),('kb_photo','ko_station','photo',120),('kb_up','ko_station','up',150)]
+NF={x[0]:x[3] for x in L+K+N+S+H+O}
 if __name__=='__main__':
     import json,sys,math
     only=[x for x in sys.argv[2].split(',') if x] if len(sys.argv)>2 else []; step=int(sys.argv[1]); M=[]
-    for c,s,m,n in ({'kyoto':K,'nagasaki':N,'suita':S,'hiroshima':H}.get(sys.argv[3] if len(sys.argv)>3 else '',L)):
+    for c,s,m,n in ({'kyoto':K,'nagasaki':N,'suita':S,'hiroshima':H,'kobe':O}.get(sys.argv[3] if len(sys.argv)>3 else '',L)):
         if only and c not in only: continue
         k=math.ceil(n/step); 
         for i in range(k): a=round(i*n/k); b=round((i+1)*n/k); M.append(dict(clip=c,script=s,mode=m,f0=a,f1=b))
