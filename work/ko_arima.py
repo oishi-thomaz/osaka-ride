@@ -12,7 +12,15 @@ for u in(-1,1):
 # 落差工（小さな滝）と川の石
 for y,h in((4,.0),(11,.28),(18,.56),(26,.84)): 
     if h: poly_flat('kawa2',[(-3.6,y),(3.6,y),(3.6,y+60),(-3.6,y+60)],-2.35+h,water('kawaA',1.5,.14,(.012,.022,.026),.08)); B.grid(lambda i,j,y=y,h=h:V((-3.6+7.2*i/24,y-.10*math.sin(j/4*1.57)-.03*math.sin(i*2.1),-2.35+h-(.30*j/4))),24,4,mat('takiA',(.50,.56,.62),.25,emit=(1,.82,.6),es=.16),True)
-B.done('kawagisi'); rocks([(R.uniform(-3.3,3.3),R.uniform(-3,40),-2.2,R.uniform(.25,.75)) for _ in range(46)],3)
+B.done('kawagisi'); 
+import bmesh
+from mathutils import noise as _nz
+g=G('iwaA'); tc=g.n('ShaderNodeTexCoord'); no=g.n('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=7.; no.inputs['Detail'].default_value=9; g.t.links.new(tc.outputs['Object'],no.inputs['Vector']); geo=g.n('ShaderNodeNewGeometry'); sp=g.n('ShaderNodeSeparateXYZ'); g.t.links.new(geo.outputs['Normal'],sp.inputs[0]); k=g.m2('GREATER_THAN',g.m2('ADD',sp.outputs[2],g.m2('MULTIPLY',g.m2('SUBTRACT',no.outputs[0],.5),.55)),.80); g.set('Base Color',g.mix(k,g.mix(no.outputs[0],(.045,.040,.034),(.20,.18,.15)),(.60,.64,.74))); g.set('Roughness',g.m2('ADD',.28,g.m2('MULTIPLY',k,.5))); bp=g.n('ShaderNodeBump'); bp.inputs['Distance'].default_value=.06; g.t.links.new(no.outputs[0],bp.inputs['Height']); g.t.links.new(bp.outputs[0],g.b.inputs['Normal']); IWA=finish(g)
+for i in range(64):
+    x,y,r=R.choice([-1,1])*R.uniform(.5,3.5)**1.0,R.uniform(-3,40),R.uniform(.22,.72); bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=4,radius=1.); o_=V((i*7.3,i*3.1,i*1.7)); sx,sy,sz=R.uniform(.9,1.5),R.uniform(.8,1.2),R.uniform(.55,.85)
+    for v in bm.verts: d=1+.34*_nz.noise(v.co*1.1+o_)+.13*_nz.noise(v.co*3.1+o_)+.05*_nz.noise(v.co*8+o_); v.co=V((v.co.x*d*sx*r,v.co.y*d*sy*r,v.co.z*d*sz*r))
+    me=bpy.data.meshes.new('iwa'); bm.to_mesh(me); bm.free(); me.materials.append(IWA); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); o=bpy.data.objects.new('iwa',me); o.location=(x,y,-2.28+.28*sum(y>q for q in(11,18,26))); o.rotation_euler.z=R.uniform(0,6); bpy.context.scene.collection.objects.link(o)
+
 # ねね橋ふうの赤い太鼓橋
 B=MB(place(0,15.5,0)); f=lambda x:.35+1.25*(1-(x/5.4)**2); n=20; xs=[-5.4+10.8*i/n for i in range(n+1)]
 for a,b in zip(xs,xs[1:]):
@@ -32,6 +40,9 @@ def yado(x,y,w,rz,fl,nm,sd):
         if f_: # 縁側の手すり
             B.box((w/2,-.55,z+.02),(w,1.1,.12),dk); B.box((w/2,-1.05,z+.92),(w,.08,.09),dk); [B.box((w*(i+.5)/(k*4),-1.05,z+.5),(.035,.04,.8),dk) for i in range(k*4)]
         ez=z+H-.18; e0=1.45 if f_ else 1.75; B.grid(lambda i,j:V((-.5+(w+1)*i/8,-e0+(e0+.3)*j/3,ez+.52*j/3)),8,3,TL); B.grid(lambda i,j:V((-.5+(w+1)*i/8,-e0+(e0+.3)*j/3,ez-.07+.52*j/3)),8,1,dk,True); [B.beam((-.5+i*.3,-e0-.02,ez+.06),(-.5+i*.3,.3,ez+.58),.10,.07,TLR) for i in range(int((w+1)/.3)+1)]; B.grid(lambda i,j:V((-.5+(w+1)*i/14,-e0+.12+(e0-.1)*j/3,ez+.13+.50*j/3+.03*math.sin(i*1.7+j))),14,3,SNm)
+    for x_,s_ in((0,-1),(w,1)): # 妻側の柱と窓
+        for f_ in range(fl):
+            z=f_*H; [B.box((x_+s_*.04,.35+j*1.55,z+H/2),(.14,.15,H),dk) for j in range(6)]; [B.box((x_+s_*.04,d/2+.3,z+q),(.13,d,.15),dk) for q in(.30,H-.12)]; [(B.box((x_+s_*.03,yy,z+1.55),(.10,1.15,1.35),g1 if (f_+sd+j)%2 else g2),[B.box((x_+s_*.10,yy-.5+m*.2,z+1.55),(.05,.03,1.35),dk) for m in range(6)],B.box((x_+s_*.10,yy,z+1.55),(.06,1.2,.05),dk),B.box((x_+s_*.25,yy,z+2.38),(.62,1.5,.07),dk)) for j,yy in((0,1.9),(1,5.0))]
     z=fl*H; [B.add([(-.7,-1.2,z-.1),(w+.7,-1.2,z-.1),(w+.7,d/2+.3,z+2.6),(-.7,d/2+.3,z+2.6)],[(0,1,2,3)],SNm)]; B.add([(-.7,d+1.6,z-.1),(w+.7,d+1.6,z-.1),(w+.7,d/2+.3,z+2.6),(-.7,d/2+.3,z+2.6)],[(3,2,1,0)],TL); [B.add([(x_,-.1,z-.1),(x_,d+.7,z-.1),(x_,d/2+.3,z+2.4)],[(0,1,2) if x_>0 else (2,1,0)],wl) for x_ in(0,w)]
     B.box((w*.5,-.55,2.35),(w*.34,.04,.62),mat('noA',[(.05,.09,.22),(.36,.03,.02),(.10,.05,.03)][sd%3],.85,emit=[(.05,.09,.22),(.36,.03,.02),(.10,.05,.03)][sd%3],es=.5)); B.done('yado'); M_=place(x,y,.12,rz); text(nm,.42,M_@V((w*.5,-.585,2.36)),led('nA',(1,.94,.84),3),(math.pi/2,0,rz),.004,font=SERIF); [lantern(tuple(M_@V((w*q,-1.25,2.2))),1.15,'湯',red=False,e=3.2,light=26) for q in(.16,.84)]; area(tuple(M_@V((w/2,-1.0,2.6))),tuple(M_@V((w/2,-2.6,0))),3,240,(1,.62,.30))
 NM=['湯本の宿','金泉の湯','銀泉の湯','谷川の宿','炭酸せんべい','有馬の里','湯けむり亭','坂の宿']
