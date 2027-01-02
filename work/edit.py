@@ -20,7 +20,8 @@ for i,_ in A[1:]: # 切り替わりの軽い音
     m=int(.2*sr); u=np.linspace(0,1,m); x=sosfilt(sos,rg.standard_normal(m))*np.sin(np.pi*u**.75)**2*SWG; p=-.45+.9*u; j=i-int(.09*sr); o[j:j+m]+=np.stack([x*np.cos((p+1)*np.pi/4),x*np.sin((p+1)*np.pi/4)],1)
 o=o[:t*sr//30]; wavfile.write('/tmp/ed.wav',sr,(np.clip(o,-.98,.98)*32767).astype(np.int16)); print('total',t,t/30)
 if dst=='-': sys.exit()
-p=sp.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','720x1280','-r','30','-i','-','-i','/tmp/ed.wav','-vf','scale=out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','18','-maxrate','16M','-bufsize','32M','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart',dst],stdin=sp.PIPE)
+if 'LIM' in os.environ: F=F[:int(os.environ['LIM'])]
+p=sp.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s','720x1280','-r','30','-i','-','-i','/tmp/ed.wav','-vf','scale=out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','18','-maxrate','16M','-bufsize','32M','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',dst],stdin=sp.PIPE)
 for i,f in enumerate(F):
     a=cv2.imread(f); g=min(1,(len(F)-1-i)/24)
     if g<1: a=cv2.convertScaleAbs(a,alpha=max(0,g))
