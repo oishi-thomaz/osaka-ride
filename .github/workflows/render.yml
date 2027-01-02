@@ -8,6 +8,7 @@ on:
       samples: {description: '画質', default: '40'}
       pct: {description: '大きさ％', default: '100'}
       city: {description: 'osaka・kyoto・nagasaki', default: 'osaka'}
+      par: {description: '同時に使う台数', default: '20'}
 permissions: {contents: read}
 jobs:
   plan:
@@ -23,7 +24,7 @@ jobs:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 340
-    strategy: {fail-fast: false, max-parallel: 20, matrix: '${{ fromJson(needs.plan.outputs.m) }}'}
+    strategy: {fail-fast: false, max-parallel: '${{ fromJson(inputs.par) }}', matrix: '${{ fromJson(needs.plan.outputs.m) }}'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,7 +41,7 @@ jobs:
           SMP: ${{ inputs.samples }}
           PCT: ${{ inputs.pct }}
           HERO_WEAR: back
-          HERO_HEAD: ${{ contains(fromJson('["","osaka","nagasaki","hiroshima"]'), inputs.city) && 'black' || 'white' }}
+          HERO_HEAD: ${{ matrix.hero }}
         run: |
           python "${{ matrix.script }}.py" "$SMP" "$PCT" 2>&1 | grep -vE 'Fra:|Saved|CUEW' | tail -200
           ls ../out/fr/$CLIP | wc -l

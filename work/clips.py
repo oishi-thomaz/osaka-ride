@@ -18,16 +18,16 @@ H=[('hi_open','h_station','open',64),('hi_walk','h_station','walk',20),('hi_unlo
 O=[('kb_open','ko_station','open',64),('kb_walk','ko_station','walk',20),('kb_unlock','ko_station','unlock',40),('kb_go','ko_station','go',30)]+[(n,n,'',f) for n,f in(('ko_kitano',60),('ko_ikuta',60),('ko_kyoryu',60),('ko_motomachi',57),('ko_nankin',63),('ko_steak',57),('ko_harbor',63),('ko_ohashi',60),('ko_rokko',63),('ko_arima',60),('ko_maya',60),('ko_akashi',72),('ko_ship',150))]+[('kb_arrive','ko_station','arrive',60),('kb_photo','ko_station','photo',120),('kb_up','ko_station','up',150)]
 NF={x[0]:x[3] for x in L+K+N+S+H+O}
 if __name__=='__main__':
-    import json,sys,math
+    import json,sys,math; B={c for c,*_ in L+N+H} # 大阪・長崎・広島は黒人、ほかは金髪
     only=[x for x in sys.argv[2].split(',') if x] if len(sys.argv)>2 else []; step=int(sys.argv[1]); M=[]
     if only and '@' in only[0]: # 足りないコマだけ：クリップ@始め-終わり
         I={c:(s,m) for c,s,m,_ in L+K+N+S+H+O}
         for x in only:
             c,r=x.split('@'); p,q=map(int,r.split('-')); k=math.ceil((q-p)/step)
             for i in range(k): M.append(dict(clip=c,script=I[c][0],mode=I[c][1],f0=p+round(i*(q-p)/k),f1=p+round((i+1)*(q-p)/k)))
-        print(json.dumps({'include':M})); sys.exit()
+        print(json.dumps({'include':[dict(x,hero='black' if x['clip'] in B else 'white') for x in M]})); sys.exit()
     for c,s,m,n in ({'kyoto':K,'nagasaki':N,'suita':S,'hiroshima':H,'kobe':O}.get(sys.argv[3] if len(sys.argv)>3 else '',L)):
         if only and c not in only: continue
         k=math.ceil(n/step); 
         for i in range(k): a=round(i*n/k); b=round((i+1)*n/k); M.append(dict(clip=c,script=s,mode=m,f0=a,f1=b))
-    print(json.dumps({'include':M}))
+    print(json.dumps({'include':[dict(x,hero='black' if x['clip'] in B else 'white') for x in M]}))
