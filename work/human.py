@@ -19,12 +19,15 @@ WEARS={'line':('Male_Adult_10',(.80,.80,.80),None),'allblack':('Male_Adult_10',(
 def sporty(im):
     "上下黒のスポーツウェアに染めかえる。手の色は顔に合わせる"
     line,shoe=WEARS[WEAR][1:]; tone=np.array(HEADS[HEAD][1]); h,w,_=im.shape; r,g,b=im[...,0],im[...,1],im[...,2]; mx,mn=im.max(-1),im.min(-1); sat=(mx-mn)/(mx+1e-4); yy,xx=np.mgrid[0:h,0:w]; u,v=xx/w,yy/h
-    hand=(v>.80)&((u<.235)|(u>.765))&(r>g)&(g>b)&(sat>.14)&(mx>.30)&(g>r*.52); foot=(v>.80)&~hand&(((u>.20)&(u<.40))|((u>.60)&(u<.80))); wh=(mx>.42)&(sat<.22)&~foot&~hand
+    hand=(v>.80)&((u<.252)|(u>.748))&(r>g)&(g>b)&(sat>.14)&(mx>.30)&(g>r*.52); foot=(v>.80)&~hand&(((u>.20)&(u<.40))|((u>.60)&(u<.80))); wh=(mx>.42)&(sat<.22)&~foot&~hand
     lum=(r*.3+g*.55+b*.15); det=lum/(np.clip(__import__('cv2').GaussianBlur(lum.astype(np.float32),(0,0),w/40),.02,1)); out=(.030*np.clip(det,.3,2.4))[...,None]*np.array([1,1,1.06]); out=out**1.0
     out=np.clip(out/.030*.105,0,1) # 画像はガンマ済みの値なので黒はこのくらい
     if line is not None: out=np.where(wh[...,None],np.array(line)**(1/2.2)*np.clip(mx,.6,1)[...,None],out)
-    if WEAR=='back': # 背中の反射ライン
-        bl=(u>.325)&(u<.675)&(((v>.300)&(v<.322))|((v>.338)&(v<.346))|((v>.060)&(v<.068))); leg=((np.abs(u-.10)<.006)|(np.abs(u-.90)<.006))&(v<.40)&(v>.02); cf=((u<.30)|(u>.70))&(np.abs(v-.70)<.008); out=np.where((bl|cf)[...,None],.93,out)
+    if WEAR=='back': # 背中の反射ライン。袖の2本線は元絵がガタガタなので、中心線をなめらかにして引き直す
+        for c0 in(.15,.85):
+            z=(np.abs(u-c0)<.05)&(v>.43)&(v<.785); q=z&(r<g*1.35)&(mx>.2); cx=[float(u[y][q[y]].mean()) if q[y].sum()>8 else np.nan for y in range(int(.43*h),int(.785*h))]; cx=np.array(cx); ys=np.arange(len(cx)); ok=~np.isnan(cx); cx=np.interp(ys,ys[ok],cx[ok]); K=np.exp(-.5*(np.arange(-60,61)/22.)**2); cx=np.convolve(np.pad(cx,60,mode='edge'),K/K.sum(),'valid'); cc=cx[np.clip(yy-int(.43*h),0,len(cx)-1)]
+            sl=(np.abs(u-c0)<.13)&(v>.43)&(v<.80)&~hand; d=np.abs(u-cc); k=np.clip((.0042-np.abs(d-.0095))*w/1.5+.5,0,1)*(v<.785); base=np.where(wh[...,None],.105,out); out=np.where(sl[...,None],base*(1-k[...,None])+.88*k[...,None],out)
+        bl=(u>.325)&(u<.675)&(((v>.300)&(v<.322))|((v>.338)&(v<.346))|((v>.060)&(v<.068))); leg=((np.abs(u-.10)<.006)|(np.abs(u-.90)<.006))&(v<.40)&(v>.02); out=np.where(bl[...,None],.93,out)
     sk=im/np.array([.86,.66,.55])*(tone**(1/2.2) if HEAD!='black' else tone**(1/2.2)*1.0); out=np.where(hand[...,None],np.clip(sk,0,1),out)
     red=(r>g*1.9)&(sat>.45); foot=foot&~red
     fo=im if shoe is None else np.clip(lum[...,None]*np.array([1,1,1.])*shoe+.03,0,1); return np.where(foot[...,None],fo,out)
@@ -39,6 +42,10 @@ def skinfix(name):
         if w=='top': m=((v<.28)&((u<.31)|(u>.69))&(r>.22)&(r>b*1.12)); l=im@np.array([.3,.55,.15]); q=l/max(.05,float(l[m].mean())); return np.where(m[...,None],np.clip(.35+.65*q,0,1.25)[...,None]*np.array([.90,.70,.58]),im)
         return np.where(m[...,None],im*np.array(k),im)
     return fn
+def sleeve_n(im):
+    "袖の白線まわりの凹凸をならす（アップでギザギザに見えるため）"
+    import cv2
+    h,w,_=im.shape; yy,xx=np.mgrid[0:h,0:w]; u,v=xx/w,yy/h; b=cv2.GaussianBlur(im.astype(np.float32),(0,0),w/90); k=np.clip((.045-np.minimum(np.abs(u-.15),np.abs(u-.85)))/.012,0,1)*((v>.43)&(v<.80)); return im*(1-k[...,None])+b*k[...,None]
 def drop(o,keep):
     import bmesh
     k={i for i,m in enumerate(o.data.materials) if keep(m.name)}; bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if f.material_index not in k],context='FACES'); bm.to_mesh(o.data); bm.free()
@@ -74,6 +81,7 @@ class Human:
                 if n.type=='TEX_IMAGE' and n.image:
                     f=os.path.basename(n.image.filepath); dd=d if glob.glob(f'{d}/Textures/{f[:-4]}*') or not head else d2; p=f'{dd}/Textures/{f[:-4]}'+('.png' if 'opacity' in f else '.jpg')
                     if hero and dd==d and f.endswith('body_color.tga'): p=recolor(p,f'{TEXC}/hero_{HEAD}_{WEAR}.png',sporty)
+                    if hero and dd==d and f.endswith('body_normal.tga') and WEAR=='back': p=recolor(p,f'{TEXC}/hero_normal.png',sleeve_n)
                     if not hero and dd==d and name in SKIN and f.endswith('body_color.tga'): p=recolor(p,f'{TEXC}/jp_{name}.png',skinfix(name))
                     if not hero and head=='Male_Adult_10' and dd!=d and f.endswith('head_color.tga'): p=recolor(p,f'{TEXC}/jp_head10.png',lambda im:im*np.array([1.0,1.05,1.22]))
                     if '_specular' in f: nt.nodes.remove(n); continue
