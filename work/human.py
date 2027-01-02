@@ -12,9 +12,41 @@ def hero_jacket(im):
     m=np.clip((sat-.55)/.15,0,1)*np.clip((r-g)*8,0,1)*(np.abs(g-b)<.12)
     v=(r/.55)[...,None]; tgt=np.array([.86,.55,.13])*v
     return im*(1-m[...,None])+tgt*m[...,None]
+# 主人公：顔(HERO_HEAD) と 服(HERO_WEAR) の組み合わせ。骨格は全員共通なので頭だけ載せかえられる
+HEADS={'white':('Male_Adult_16',(.80,.56,.47)),'brown':('Male_Adult_06',(.78,.54,.45)),'black':('Male_Adult_12',(.27,.145,.095))}
+HEAD=os.environ.get('HERO_HEAD','white'); WEAR=os.environ.get('HERO_WEAR','back')
+WEARS={'line':('Male_Adult_10',(.80,.80,.80),None),'allblack':('Male_Adult_10',(.075,.075,.08),.16),'teal':('Male_Adult_10',(.02,.62,.56),None),'back':('Male_Adult_10',(.86,.86,.86),None),'hoodie':('Male_Adult_20',None,.16)}
+def sporty(im):
+    "上下黒のスポーツウェアに染めかえる。手の色は顔に合わせる"
+    line,shoe=WEARS[WEAR][1:]; tone=np.array(HEADS[HEAD][1]); h,w,_=im.shape; r,g,b=im[...,0],im[...,1],im[...,2]; mx,mn=im.max(-1),im.min(-1); sat=(mx-mn)/(mx+1e-4); yy,xx=np.mgrid[0:h,0:w]; u,v=xx/w,yy/h
+    hand=(v>.80)&((u<.235)|(u>.765))&(r>g)&(g>b)&(sat>.14)&(mx>.30)&(g>r*.52); foot=(v>.80)&~hand&(((u>.20)&(u<.40))|((u>.60)&(u<.80))); wh=(mx>.42)&(sat<.22)&~foot&~hand
+    lum=(r*.3+g*.55+b*.15); det=lum/(np.clip(__import__('cv2').GaussianBlur(lum.astype(np.float32),(0,0),w/40),.02,1)); out=(.030*np.clip(det,.3,2.4))[...,None]*np.array([1,1,1.06]); out=out**1.0
+    out=np.clip(out/.030*.105,0,1) # 画像はガンマ済みの値なので黒はこのくらい
+    if line is not None: out=np.where(wh[...,None],np.array(line)**(1/2.2)*np.clip(mx,.6,1)[...,None],out)
+    if WEAR=='back': # 背中の反射ライン
+        bl=(u>.325)&(u<.675)&(((v>.300)&(v<.322))|((v>.338)&(v<.346))|((v>.060)&(v<.068))); leg=((np.abs(u-.10)<.006)|(np.abs(u-.90)<.006))&(v<.40)&(v>.02); cf=((u<.30)|(u>.70))&(np.abs(v-.70)<.008); out=np.where((bl|cf)[...,None],.93,out)
+    sk=im/np.array([.86,.66,.55])*(tone**(1/2.2) if HEAD!='black' else tone**(1/2.2)*1.0); out=np.where(hand[...,None],np.clip(sk,0,1),out)
+    red=(r>g*1.9)&(sat>.45); foot=foot&~red
+    fo=im if shoe is None else np.clip(lum[...,None]*np.array([1,1,1.])*shoe+.03,0,1); return np.where(foot[...,None],fo,out)
+# まわりの人は日本人の顔にする。服は元のまま、頭だけ載せかえる
+JP={'Business_Male_01':'Business_Male_02','Male_Adult_17':'Male_Adult_10','Male_Adult_02':'Male_Adult_09','Male_Adult_05':'Business_Male_02','Male_Adult_07':'Male_Adult_09','Business_Male_03':'Male_Adult_10',
+    'Female_Adult_14':'Business_Female_03','Female_Adult_12':'Female_Adult_03','Female_Adult_05':'Female_Adult_03','Female_Adult_15':'Female_Adult_11','Business_Female_01':'Business_Female_03','Business_Female_02':'Female_Adult_11'}
+SKIN={'Business_Female_01':((1.20,1.42,1.80),'top'),'Male_Adult_17':((1.14,1.18,1.20),'bottom')}
+def skinfix(name):
+    k,w=SKIN[name]
+    def fn(im):
+        h,wd,_=im.shape; yy,xx=np.mgrid[0:h,0:wd]; u,v=xx/wd,yy/h; r,g,b=im[...,0],im[...,1],im[...,2]; m=((v<.28) if w=='top' else (v>.80))&((u<.31)|(u>.69) if w=='top' else (u<.235)|(u>.765))&(r>g*1.08)&(g>b*1.05)&(r>.25); 
+        if w=='top': m=((v<.28)&((u<.31)|(u>.69))&(r>.22)&(r>b*1.12)); l=im@np.array([.3,.55,.15]); q=l/max(.05,float(l[m].mean())); return np.where(m[...,None],np.clip(.35+.65*q,0,1.25)[...,None]*np.array([.90,.70,.58]),im)
+        return np.where(m[...,None],im*np.array(k),im)
+    return fn
+def drop(o,keep):
+    import bmesh
+    k={i for i,m in enumerate(o.data.materials) if keep(m.name)}; bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if f.material_index not in k],context='FACES'); bm.to_mesh(o.data); bm.free()
 def ang(a,b): return a.normalized().rotation_difference(b.normalized())
 class Human:
-    def __init__(s,name,hero=False,tint=None):
+    def __init__(s,name,hero=False,tint=None,head=None):
+        if hero: name=WEARS[WEAR][0]; head=HEADS[HEAD][0]
+        elif head is None: head=JP.get(name)
         d=find(name); before=set(bpy.data.objects); mb=set(bpy.data.materials)
         import contextlib,io
         bpy.ops.wm.fbx_import(filepath=f'{d}/Export/{name}.fbx')
@@ -22,6 +54,16 @@ class Human:
         s.arm=[o for o in new if o.type=='ARMATURE'][0]; s.mesh=[o for o in new if o.type=='MESH']
         for o in new:
             if o.type=='EMPTY': bpy.data.objects.remove(o)
+        if head:
+            b1=set(bpy.data.objects); d2=find(head); bpy.ops.wm.fbx_import(filepath=f'{d2}/Export/{head}.fbx'); n2=[o for o in bpy.data.objects if o not in b1]
+            for o in s.mesh: drop(o,lambda n:'body' in n)
+            for o in [o for o in n2 if o.type=='MESH']:
+                drop(o,lambda n:'body' not in n); mw=o.matrix_world.copy(); o.parent=s.arm; o.matrix_world=mw
+                for m in o.modifiers:
+                    if m.type=='ARMATURE': m.object=s.arm
+                s.mesh.append(o)
+            for o in n2:
+                if o.type!='MESH': bpy.data.objects.remove(o)
         s.arm.animation_data_clear()
         for pb in s.arm.pose.bones: pb.matrix_basis=Matrix.Identity(4)
         s.root=empty(name+'_root'); s.arm.parent=s.root; s.arm.rotation_mode='XYZ'
@@ -30,8 +72,10 @@ class Human:
             nt=m.node_tree; b=[n for n in nt.nodes if n.type=='BSDF_PRINCIPLED'][0]
             for n in list(nt.nodes):
                 if n.type=='TEX_IMAGE' and n.image:
-                    f=os.path.basename(n.image.filepath); p=f'{d}/Textures/{f[:-4]}'+('.png' if 'opacity' in f else '.jpg')
-                    if hero and f.endswith('body_color.tga'): p=recolor(p,TEXC+'/hero_body.png',hero_jacket)
+                    f=os.path.basename(n.image.filepath); dd=d if glob.glob(f'{d}/Textures/{f[:-4]}*') or not head else d2; p=f'{dd}/Textures/{f[:-4]}'+('.png' if 'opacity' in f else '.jpg')
+                    if hero and dd==d and f.endswith('body_color.tga'): p=recolor(p,f'{TEXC}/hero_{HEAD}_{WEAR}.png',sporty)
+                    if not hero and dd==d and name in SKIN and f.endswith('body_color.tga'): p=recolor(p,f'{TEXC}/jp_{name}.png',skinfix(name))
+                    if not hero and head=='Male_Adult_10' and dd!=d and f.endswith('head_color.tga'): p=recolor(p,f'{TEXC}/jp_head10.png',lambda im:im*np.array([1.0,1.05,1.22]))
                     if '_specular' in f: nt.nodes.remove(n); continue
                     n.image=bpy.data.images.load(p,check_existing=True)
                     if 'normal' in f: n.image.colorspace_settings.name='Non-Color'

@@ -39,6 +39,8 @@ jobs:
           STEP: ${{ inputs.step }}
           SMP: ${{ inputs.samples }}
           PCT: ${{ inputs.pct }}
+          HERO_WEAR: back
+          HERO_HEAD: ${{ contains(fromJson('["","osaka","nagasaki","hiroshima"]'), inputs.city) && 'black' || 'white' }}
         run: |
           python "${{ matrix.script }}.py" "$SMP" "$PCT" 2>&1 | grep -vE 'Fra:|Saved|CUEW' | tail -200
           ls ../out/fr/$CLIP | wc -l
