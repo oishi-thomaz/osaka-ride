@@ -20,6 +20,12 @@ NF={x[0]:x[3] for x in L+K+N+S+H+O}
 if __name__=='__main__':
     import json,sys,math
     only=[x for x in sys.argv[2].split(',') if x] if len(sys.argv)>2 else []; step=int(sys.argv[1]); M=[]
+    if only and '@' in only[0]: # 足りないコマだけ：クリップ@始め-終わり
+        I={c:(s,m) for c,s,m,_ in L+K+N+S+H+O}
+        for x in only:
+            c,r=x.split('@'); p,q=map(int,r.split('-')); k=math.ceil((q-p)/step)
+            for i in range(k): M.append(dict(clip=c,script=I[c][0],mode=I[c][1],f0=p+round(i*(q-p)/k),f1=p+round((i+1)*(q-p)/k)))
+        print(json.dumps({'include':M})); sys.exit()
     for c,s,m,n in ({'kyoto':K,'nagasaki':N,'suita':S,'hiroshima':H,'kobe':O}.get(sys.argv[3] if len(sys.argv)>3 else '',L)):
         if only and c not in only: continue
         k=math.ceil(n/step); 
